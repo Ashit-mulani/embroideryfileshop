@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/mod/admin/dash/Header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -29,7 +29,6 @@ import { MdOutlineArrowOutward } from "react-icons/md";
 import { RiFilter2Fill } from "react-icons/ri";
 import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
 import { setAdminProducts } from "@/lib/store/slice/admin/product-slice";
-import { useReactTable } from "@tanstack/react-table";
 import ProductCard from "@/components/mod/admin/dash/products/ProductCard";
 
 const Products = ({ data }: { data: ProductSlice[] | any }) => {
