@@ -1,0 +1,44 @@
+export type TokenData = {
+  _id?: string;
+  email?: string;
+  isAdmin?: boolean;
+};
+
+export type SuccessResponse<T = any> = {
+  success?: true;
+  data?: T | null;
+  message: string;
+};
+
+export type AuthMode = "admin" | "user" | "guest";
+
+export type ResponseData<T = any> = SuccessResponse<T>;
+
+export type CategoryInput = {
+  name?: string;
+  parentCategoryId?: string | null;
+  image?: File;
+  isActive?: boolean;
+  sortOrder?: number;
+  descount?: number;
+  seo: {
+    title?: string;
+    description?: string;
+  };
+};
+
+export type ProductInput = {
+  title?: string;
+  slug?: string;
+  description?: string;
+  price?: number;
+  discount?: number;
+  categoryId?: string;
+  images?: File[];
+  productDetails?: string;
+  isActive?: boolean;
+  averageRating?: number;
+  keywords?: string[];
+  objectKey?: string;
+  file?: File;
+};

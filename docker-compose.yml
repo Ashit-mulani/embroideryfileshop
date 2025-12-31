@@ -1,0 +1,12 @@
+services:
+  mongo:
+    image: mongo
+    container_name: next-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - /C/Users/ashit/OneDrive/temp/docker-volumes/DB/nextbox-db:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: next-db
+      MONGO_INITDB_ROOT_PASSWORD: next-db
+    restart: unless-stopped
