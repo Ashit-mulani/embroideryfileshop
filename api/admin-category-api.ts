@@ -85,3 +85,13 @@ export const adminDeleteCategory = async (
     throw new Error(errorRes.message || "Failed to delete category");
   }
 };
+
+export const adminGetCategory = async (): Promise<ResponseData> => {
+  try {
+    const res = await api.get(`/api/admin/category`);
+    return res.data;
+  } catch (error: AxiosError | any) {
+    const errorRes = error?.response?.data as ResponseData;
+    throw new Error(errorRes.message || "Failed to fetch category");
+  }
+};

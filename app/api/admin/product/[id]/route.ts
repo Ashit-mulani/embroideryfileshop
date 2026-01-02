@@ -68,7 +68,7 @@ export const PUT = funcHandler(async function (
     product.description = description;
   }
 
-  if (typeof price === "number") {
+  if (typeof price === "number" && price !== 0) {
     product.price = price;
   }
 

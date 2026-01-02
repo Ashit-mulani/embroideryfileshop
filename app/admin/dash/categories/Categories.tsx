@@ -40,7 +40,9 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    dispatch(setAdminCategories(data));
+    if (data) {
+      dispatch(setAdminCategories(data));
+    }
   }, [data]);
 
   const { categories } = useAppSelector((state) => state.adminCategory);

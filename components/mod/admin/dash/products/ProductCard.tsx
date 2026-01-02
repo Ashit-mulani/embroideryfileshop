@@ -61,7 +61,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useAppSelector } from "@/lib/providers/redux-provider";
+import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
 import { BiImageAdd } from "react-icons/bi";
 import { TextEditor } from "./TextEditor";
 import {
@@ -73,6 +73,8 @@ import {
   useUpdateProductImages,
 } from "@/lib/tanstack/admin-product-tanstack";
 import { toast } from "sonner";
+import { adminGetCategory } from "@/api/admin-category-api";
+import { setAdminCategories } from "@/lib/store/slice/admin/category-slice";
 
 const ProductCard = ({
   children,
@@ -98,6 +100,8 @@ const ProductCard = ({
   } = useForm<ProductFormData>({
     defaultValues: {},
   });
+
+  const dispatch = useAppDispatch();
 
   const { categories } = useAppSelector((state) => state.adminCategory);
 
@@ -130,9 +134,20 @@ const ProductCard = ({
     ? useCreateProduct()
     : useUpdateProduct();
 
-  const onSubmit = async (data: ProductFormData) => {
-    console.log(data);
+  useEffect(() => {
+    if (!categories || categories.length === 0) {
+      (async () => {
+        try {
+          const data = await adminGetCategory();
+          if (data.success) {
+            dispatch(setAdminCategories(data.data));
+          }
+        } catch (e) {}
+      })();
+    }
+  }, [dispatch, categories]);
 
+  const onSubmit = async (data: ProductFormData) => {
     try {
       if (data) {
         if (forCreate) {
@@ -367,7 +382,7 @@ const ProductCard = ({
                                 add to existing ones
                               </SheetDescription>
                             </SheetHeader>
-                            <div className="group flex cursor-pointer flex-wrap gap-2 px-4">
+                            <div className="group custom-scroll flex cursor-pointer flex-wrap gap-2 overflow-auto px-4">
                               {product?.images?.map((i, idx) => (
                                 <div
                                   key={i || idx}
@@ -621,13 +636,6 @@ const ProductCard = ({
                             ? {
                                 required: "Price is required",
                                 valueAsNumber: true,
-                                min: {
-                                  value: 0,
-                                  message: "Price cannot be negative",
-                                },
-                                validate: (v) =>
-                                  (typeof v === "number" && !Number.isNaN(v)) ||
-                                  "Price is required",
                               }
                             : {},
                         )}
@@ -689,7 +697,7 @@ const ProductCard = ({
                       </FieldDescription>
                       {!forCreate && product?.objectKey && (
                         <div className="flex items-center gap-1 text-xs text-blue-400">
-                          <FileText />
+                          <FileText size={18} />
                           {product?.objectKey.split("/")[2]}
                         </div>
                       )}
@@ -700,29 +708,25 @@ const ProductCard = ({
                           forCreate
                             ? {
                                 required: "Product file is required",
-                                validate: (file) =>
-                                  (file &&
-                                    (file instanceof FileList
-                                      ? file.length > 0
-                                      : !!file)) ||
-                                  "Product file is required",
+                                validate: {
+                                  filePresent: (
+                                    file: File | null | undefined,
+                                  ) =>
+                                    file instanceof File && file.size > 0
+                                      ? true
+                                      : "Product file is required",
+                                },
                               }
-                            : {}
+                            : undefined
                         }
                         render={({ field }) => (
-                          <input
+                          <Input
                             id="product-file"
                             type="file"
-                            multiple
-                            // @ts-expect-error: webkitdirectory is not recognized by TypeScript but is valid in HTML
-                            webkitdirectory="true"
-                            // @ts-expect-error: directory is not recognized by TypeScript but is valid in HTML
-                            directory="true"
+                            accept=".zip"
                             onChange={(e) => {
-                              const files = e.target.files;
-                              field.onChange(
-                                files && files.length > 0 ? files : null,
-                              );
+                              const file = e.target.files?.[0] ?? null;
+                              field.onChange(file);
                             }}
                           />
                         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState, ChangeEvent } from "react";
 import Header from "@/components/mod/admin/dash/Header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -20,6 +20,8 @@ import {
   ArrowDownAZ,
   ArrowDownZA,
   Columns3,
+  Download,
+  EllipsisVertical,
   Grid3x3,
   SquareChartGantt,
 } from "lucide-react";
@@ -30,22 +32,136 @@ import { RiFilter2Fill } from "react-icons/ri";
 import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
 import { setAdminProducts } from "@/lib/store/slice/admin/product-slice";
 import ProductCard from "@/components/mod/admin/dash/products/ProductCard";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { toast } from "sonner";
+import { adminGetProductFile } from "@/api/admin-product-api";
+import { handleDownload } from "@/utils/handleDownload";
+import { Loader } from "@/components/other/Loader";
+import { FcOk, FcCancel } from "react-icons/fc";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import Image from "next/image";
 
-const Products = ({ data }: { data: ProductSlice[] | any }) => {
+interface ProductPaginationProps {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  pageSize: number;
+  onPageSizeChange: (size: number) => void;
+  pageSizeOptions?: number[];
+}
+
+const ProductPagination: React.FC<ProductPaginationProps> = ({
+  currentPage,
+  totalPages,
+  onPageChange,
+  pageSize,
+  onPageSizeChange,
+  pageSizeOptions = [5, 10, 20, 50, 100],
+}) => {
+  return (
+    <div className="flex w-full flex-wrap items-start justify-between gap-3 py-3">
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">
+          Rows per page:
+        </span>
+        <Select
+          value={pageSize.toString()}
+          onValueChange={(val) => onPageSizeChange(Number(val))}
+        >
+          <SelectTrigger className="text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {pageSizeOptions.map((opt) => (
+              <SelectItem value={opt.toString()} key={opt}>
+                {opt}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex items-center gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          Previous
+        </Button>
+        <span className="text-xs">
+          Page <b>{currentPage}</b> of <b>{totalPages}</b>
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages || totalPages === 0}
+        >
+          Next
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+interface ProductsProps {
+  data: ProductSlice[];
+}
+
+const Products: React.FC<ProductsProps> = ({ data }) => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    dispatch(setAdminProducts(data));
-  }, [data]);
+    if (data) {
+      dispatch(setAdminProducts(data));
+    }
+  }, [data, dispatch]);
 
   const { adminProducts } = useAppSelector((state) => state.adminProduct);
 
-  const [filter, setFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
 
   const isBelow500 = useSize(500);
 
-  const getInitialLayout = () => {
+  const getInitialLayout = (): number => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("products_layout");
       if (saved !== null) return Number(saved);
@@ -53,16 +169,139 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
     return isBelow500 ? 1 : 2;
   };
 
-  const [layout, setLayoutState] = useState(getInitialLayout);
+  const [layout, setLayoutState] = useState<number>(getInitialLayout);
 
-  const setLayout = (val: number) => {
+  const setLayout = (val: number): void => {
     setLayoutState(val);
     if (typeof window !== "undefined") {
       localStorage.setItem("products_layout", String(val));
     }
   };
 
-  const isFilterActive = !!filter;
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
+
+  // Filtering and Searching Logic
+  const filteredProducts = useMemo<ProductSlice[]>(() => {
+    if (!adminProducts) return [];
+
+    let filtered: ProductSlice[] = [...adminProducts];
+
+    // FILTER BY STATUS (active/inactive)
+    if (filter === "active") {
+      filtered = filtered.filter((p) => p.isActive === true);
+    } else if (filter === "inactive") {
+      filtered = filtered.filter((p) => p.isActive === false);
+    }
+
+    // FILTER BY TITLE AZ/ZA
+    if (filter === "A-Z") {
+      filtered = filtered.sort((a, b) =>
+        (a.title || "").localeCompare(b.title || ""),
+      );
+    } else if (filter === "Z-A") {
+      filtered = filtered.sort((a, b) =>
+        (b.title || "").localeCompare(a.title || ""),
+      );
+    }
+
+    // FILTER BY PRICE
+    if (filter === "price-High-Low") {
+      filtered = filtered.sort(
+        (a, b) => ((b.price as number) ?? 0) - ((a.price as number) ?? 0),
+      );
+    } else if (filter === "price-Low-High") {
+      filtered = filtered.sort(
+        (a, b) => ((a.price as number) ?? 0) - ((b.price as number) ?? 0),
+      );
+    }
+
+    // FILTER BY RATING
+    if (filter === "rating-high-low") {
+      filtered = filtered.sort(
+        (a, b) =>
+          ((b.averageRating as number) ?? 0) -
+          ((a.averageRating as number) ?? 0),
+      );
+    } else if (filter === "rating-low-high") {
+      filtered = filtered.sort(
+        (a, b) =>
+          ((a.averageRating as number) ?? 0) -
+          ((b.averageRating as number) ?? 0),
+      );
+    }
+
+    // FILTER BY DISCOUNT
+    if (filter === "discount-High-Low") {
+      filtered = filtered.sort(
+        (a, b) => ((b.discount as number) ?? 0) - ((a.discount as number) ?? 0),
+      );
+    } else if (filter === "discount-Low-High") {
+      filtered = filtered.sort(
+        (a, b) => ((a.discount as number) ?? 0) - ((b.discount as number) ?? 0),
+      );
+    }
+
+    // SEARCH - on title, description, category name, keywords, and slug (case-insensitive)
+    if (search.trim() !== "") {
+      const s = search.trim().toLowerCase();
+      filtered = filtered.filter((p) => {
+        const title = (p.title || "").toLowerCase();
+        const desc = (p.description || "").toLowerCase();
+        const cat = (p.categoryId?.name || "").toLowerCase();
+        const slug = (p.slug || "").toLowerCase();
+        const keywords = Array.isArray(p.keywords)
+          ? p.keywords.map((k) => String(k).toLowerCase()).join(" ")
+          : "";
+        return (
+          title.includes(s) ||
+          desc.includes(s) ||
+          cat.includes(s) ||
+          keywords.includes(s) ||
+          slug.includes(s)
+        );
+      });
+    }
+
+    return filtered;
+  }, [adminProducts, filter, search]);
+
+  // For pagination
+  const totalProducts: number = filteredProducts.length;
+  const totalPages: number = Math.ceil(totalProducts / pageSize);
+
+  // Whenever filter, search, or adminProducts changes, reset to page 1
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter, search, adminProducts, pageSize]);
+
+  // Get products for current page
+  const paginatedProducts = useMemo<ProductSlice[]>(() => {
+    const start = (currentPage - 1) * pageSize;
+    const end = start + pageSize;
+    return filteredProducts.slice(start, end);
+  }, [filteredProducts, currentPage, pageSize]);
+
+  const isFilterActive: boolean = !!filter;
+
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const download = async (productId: string): Promise<void> => {
+    setDownloadingId(productId);
+    try {
+      const data = await adminGetProductFile(productId);
+      if (data?.success && data.data && data.data) {
+        await handleDownload(data.data, "", undefined);
+      } else {
+        toast.error("Download url not found.");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to download file");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -83,6 +322,7 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
               <DropdownMenuTrigger asChild>
                 <div className="flex items-center gap-1">
                   <Button
+                    type="button"
                     variant="outline"
                     className="relative text-xs text-zinc-700 dark:text-zinc-300"
                   >
@@ -99,7 +339,7 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={(e) => {
+                  onSelect={(e: Event) => {
                     setFilter("");
                   }}
                   className={
@@ -113,11 +353,23 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                  <DropdownMenuLabel className="flex items-center justify-between text-xs text-neutral-500">
+                    Active
+                    <Switch
+                      checked={filter === "active"}
+                      onCheckedChange={(checked: boolean) => {
+                        setFilter(checked ? "active" : "inactive");
+                      }}
+                    />
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs text-neutral-500">
-                    Alphabet
+                    Title
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={(e) => {
+                    onSelect={() => {
                       setFilter("A-Z");
                     }}
                     className={
@@ -130,7 +382,7 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
                     A-Z
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
+                    onSelect={() => {
                       setFilter("Z-A");
                     }}
                     className={
@@ -146,14 +398,14 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs text-neutral-500">
-                    Descount
+                    Price
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("High-Low");
+                    onSelect={() => {
+                      setFilter("price-High-Low");
                     }}
                     className={
-                      filter === "High-Low"
+                      filter === "price-High-Low"
                         ? "bg-primary text-accent-foreground"
                         : undefined
                     }
@@ -162,11 +414,75 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
                     High-Low
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("Low-High");
+                    onSelect={() => {
+                      setFilter("price-Low-High");
                     }}
                     className={
-                      filter === "Low-High"
+                      filter === "price-Low-High"
+                        ? "bg-primary text-accent-foreground"
+                        : undefined
+                    }
+                  >
+                    <FiArrowDownLeft />
+                    Low-High
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="text-xs text-neutral-500">
+                    Rating
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setFilter("rating-high-low");
+                    }}
+                    className={
+                      filter === "rating-high-low"
+                        ? "bg-primary text-accent-foreground"
+                        : undefined
+                    }
+                  >
+                    <MdOutlineArrowOutward />
+                    High-low
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setFilter("rating-low-high");
+                    }}
+                    className={
+                      filter === "rating-low-high"
+                        ? "bg-primary text-accent-foreground"
+                        : undefined
+                    }
+                  >
+                    <FiArrowDownLeft />
+                    Low-high
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="text-xs text-neutral-500">
+                    Discount
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setFilter("discount-High-Low");
+                    }}
+                    className={
+                      filter === "discount-High-Low"
+                        ? "bg-primary text-accent-foreground"
+                        : undefined
+                    }
+                  >
+                    <MdOutlineArrowOutward />
+                    High-Low
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setFilter("discount-Low-High");
+                    }}
+                    className={
+                      filter === "discount-Low-High"
                         ? "bg-primary text-accent-foreground"
                         : undefined
                     }
@@ -179,6 +495,7 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
             </DropdownMenu>
             {isFilterActive && (
               <Button
+                type="button"
                 variant="ghost"
                 className="text-xs text-zinc-700 dark:text-zinc-300"
                 onClick={() => setFilter("")}
@@ -190,32 +507,36 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
           <div className="flex items-center gap-3">
             <Input
               type="text"
-              placeholder="search category . . . ."
+              placeholder="search product . . . ."
               className="px-3"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setSearch(e.target.value)
+              }
             />
             <ButtonGroup>
               <Button
+                type="button"
                 disabled={isBelow500}
                 onClick={() => {
                   if (layout !== 2) {
                     setLayout(2);
                   }
                 }}
-                variant={layout == 2 ? "default" : "outline"}
+                variant={layout === 2 ? "default" : "outline"}
                 size="icon"
                 className="smooth text-sm"
               >
                 <Grid3x3 />
               </Button>
               <Button
+                type="button"
                 onClick={() => {
                   if (layout !== 1) {
                     setLayout(1);
                   }
                 }}
-                variant={layout == 1 ? "default" : "outline"}
+                variant={layout === 1 ? "default" : "outline"}
                 size="icon"
                 className="smooth text-sm"
               >
@@ -225,11 +546,174 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
           </div>
         </div>
       </div>
-      {adminProducts?.map((p) => (
-        <ProductCard key={p._id || p.title} product={p}>
-          <div className="cursor-pointer border p-2">{p.title}</div>
-        </ProductCard>
-      ))}
+      {layout === 1 ? (
+        <div className="custom-scroll w-full overflow-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-secondary">
+                <TableHead className="px-4 text-xs text-zinc-500">#</TableHead>
+                <TableHead className="text-xs text-zinc-500">Images</TableHead>
+                <TableHead className="text-xs text-zinc-500">Title</TableHead>
+                <TableHead className="text-xs text-zinc-500">
+                  Category
+                </TableHead>
+                <TableHead className="text-xs text-zinc-500">Price</TableHead>
+                <TableHead className="text-xs text-zinc-500">Active</TableHead>
+                <TableHead className="text-xs text-zinc-500">File</TableHead>
+                <TableHead className="text-xs text-zinc-500">Edite</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paginatedProducts?.map((p: ProductSlice, idx: number) => (
+                <TableRow key={p._id || p?.title} className="text-[13px]">
+                  <TableCell className="w-0 p-5">
+                    {(currentPage - 1) * pageSize + idx + 1}
+                  </TableCell>
+                  <TableCell className="w-36">
+                    <div className="relative flex items-center -space-x-2">
+                      {p?.images?.slice(0, 5)?.map((i: string) => (
+                        <Tooltip key={i}>
+                          <TooltipTrigger>
+                            <Avatar className="size-7">
+                              <AvatarImage src={i} />
+                              <AvatarFallback>
+                                {i?.slice(0, 1).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <img
+                              className="h-full max-h-40 w-full"
+                              src={i}
+                              alt={i?.slice(0, 10)}
+                            />
+                          </TooltipContent>
+                        </Tooltip>
+                      ))}
+                      {Array.isArray(p?.images) && p.images.length > 5 && (
+                        <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+                          +{p.images.length - 5}
+                        </div>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="w-full max-w-40 truncate">
+                    {p?.title}
+                  </TableCell>
+                  <TableCell className="truncate">
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <div className="flex items-center gap-1">
+                          <Avatar className="size-6">
+                            <AvatarImage src={p?.categoryId?.image} />
+                            <AvatarFallback>
+                              {p?.categoryId?.name?.slice(0, 1).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span>{p?.categoryId?.name}</span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>{p?.categoryId?.name}</TooltipContent>
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell className="w-14">
+                    <div className="flex flex-col">
+                      <span className="font-medium">
+                        {typeof p.price === "number" &&
+                        typeof p.discount === "number"
+                          ? `₹${Math.round(
+                              p.price - (p.price * p.discount) / 100,
+                            )}`
+                          : "—"}
+                      </span>
+                      <div className="flex gap-1 text-[10px] text-zinc-500">
+                        <span>₹{p.price}</span>
+                        <span>({p.discount}% off)</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="w-4">
+                    {p?.isActive ? <FcOk size={16} /> : <FcCancel size={17} />}
+                  </TableCell>
+                  <TableCell className="w-4">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        if (!p._id) return;
+                        download(p._id);
+                      }}
+                      size="icon-sm"
+                      variant="secondary"
+                      className="opacity"
+                      disabled={downloadingId === p._id}
+                    >
+                      {downloadingId === p._id ? <Loader /> : <Download />}
+                    </Button>
+                  </TableCell>
+                  <TableCell className="w-4">
+                    <ProductCard product={p}>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="opacity"
+                        size="icon-sm"
+                      >
+                        <EllipsisVertical />
+                      </Button>
+                    </ProductCard>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {paginatedProducts?.map((p: ProductSlice) => (
+            <ProductCard key={p._id || p.title} product={p}>
+              <Card className="hover:bg-secondary cursor-pointer">
+                <CardHeader>
+                  <CardTitle className="line-clamp-2 text-xs">
+                    {p?.title}
+                  </CardTitle>
+                  <CardDescription className="line-clamp-3 text-[10px]">
+                    {p?.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Carousel>
+                    <CarouselContent>
+                      {p?.images?.map((i) => (
+                        <CarouselItem
+                          key={i}
+                          className="flex h-full w-full items-center justify-center"
+                        >
+                          <CardContent>
+                            <img
+                              className="h-full max-h-40 w-full object-cover hover:object-contain"
+                              src={i}
+                              alt={i.slice(0, 10)}
+                            />
+                          </CardContent>
+                        </CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="ml-10" />
+                    <CarouselNext className="mr-10" />
+                  </Carousel>
+                </CardContent>
+              </Card>
+            </ProductCard>
+          ))}
+        </div>
+      )}
+      <ProductPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={(page: number) => setCurrentPage(page)}
+        pageSize={pageSize}
+        onPageSizeChange={(size: number) => setPageSize(size)}
+      />
     </div>
   );
 };

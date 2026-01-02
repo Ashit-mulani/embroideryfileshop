@@ -52,11 +52,7 @@ export const adminCreateProduct = async (
       });
     }
 
-    const res = await api.post(`/api/admin/product`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const res = await api.post(`/api/admin/product`, formData);
     return res.data;
   } catch (error: AxiosError | any) {
     console.log(error);
@@ -95,11 +91,7 @@ export const adminUpdateProduct = async (
       formData.append("file", data.file);
     }
 
-    const res = await api.put(`/api/admin/product/${id}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
+    const res = await api.put(`/api/admin/product/${id}`, formData);
 
     return res.data;
   } catch (error: AxiosError | any) {
