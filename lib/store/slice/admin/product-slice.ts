@@ -21,15 +21,20 @@ const adminProductSlice = createSlice({
     },
     updateAdminProduct(
       state,
-      action: PayloadAction<{ index: number; product: ProductSlice }>,
+      action: PayloadAction<{ id: string; data: ProductSlice }>,
     ) {
-      const { index, product } = action.payload;
-      if (state.adminProducts[index]) {
-        state.adminProducts[index] = product;
+      const { id, data } = action.payload;
+      const index = state.adminProducts.findIndex((p) => p._id === id);
+      if (index !== -1) {
+        state.adminProducts[index] = data;
       }
     },
-    deleteAdminProduct(state, action: PayloadAction<number>) {
-      state.adminProducts.splice(action.payload, 1);
+    deleteAdminProduct(state, action: PayloadAction<{ id: string }>) {
+      const { id } = action.payload;
+      const index = state.adminProducts.findIndex((p) => p._id === id);
+      if (index !== -1) {
+        state.adminProducts.splice(index, 1);
+      }
     },
     clearAdminProducts(state) {
       state.adminProducts = [];

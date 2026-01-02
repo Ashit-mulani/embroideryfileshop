@@ -190,7 +190,7 @@
   --sidebar-accent: oklch(0.795 0.184 86.047);
   --sidebar-accent-foreground: oklch(0.421 0.095 57.708);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.555 0 0);
 }
 
 @layer base {

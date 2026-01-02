@@ -225,9 +225,11 @@ const Products = ({ data }: { data: ProductSlice[] | any }) => {
           </div>
         </div>
       </div>
-      <ProductCard product={adminProducts?.[0]}>
-        <div>poiuhjgjkl;</div>
-      </ProductCard>
+      {adminProducts?.map((p) => (
+        <ProductCard key={p._id || p.title} product={p}>
+          <div className="cursor-pointer border p-2">{p.title}</div>
+        </ProductCard>
+      ))}
     </div>
   );
 };

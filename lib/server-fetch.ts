@@ -11,7 +11,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL as string;
 
 export async function serverFetch<T>(
   url: string,
-  options: ServerFetchOptions = {}
+  options: ServerFetchOptions = {},
 ) {
   const authMode: AuthMode = options.auth ?? "guest";
 

@@ -202,280 +202,303 @@ const CategoryCard = ({
           <div className="custom-scroll w-full flex-1 overflow-auto p-4 md:px-8">
             <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
               <FieldGroup>
-                <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-x-10">
+                <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 md:gap-x-10 lg:grid-cols-3">
                   <FieldGroup>
-                    <Field>
-                      <FieldLegend>
-                        {forCreate ? "Create Category" : "Category Form"}
-                      </FieldLegend>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Fill in the details below to create a new category. Make sure all required fields are completed before submitting."
-                          : "Manage your category information below. Edit the details as needed. Changes will be saved after updating the form."}
-                      </FieldDescription>
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-name">
-                        Category Name
-                      </FieldLabel>
-                      <Input
-                        id="category-name"
-                        defaultValue=""
-                        placeholder={category?.name || "Category name"}
-                        {...register("name")}
-                        aria-invalid={errors.name ? "true" : "false"}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-image">Image</FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Upload an image for this category."
-                          : "Main image for this category. Upload a new image to change it."}
-                      </FieldDescription>
-                      <div className="flex items-center gap-2">
-                        {(previewUrl || category?.image) && (
-                          <img
-                            className="group smooth flex h-28 w-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-zinc-500/20 object-cover shadow-xs hover:border-blue-500/20 hover:bg-blue-500/10"
-                            src={previewUrl || category?.image}
-                            alt={category?.name}
-                          />
-                        )}
-                        <CInput
-                          accept="image/*"
-                          label=""
-                          id="category-image"
-                          profile={true}
-                          type="file"
-                          ref={fileInputRef}
-                          onChange={handleImageChange}
+                    <div className="flex flex-col gap-4 p-2">
+                      <Field>
+                        <FieldLegend>
+                          {forCreate ? "Create Category" : "Category Form"}
+                        </FieldLegend>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Fill in the details below to create a new category. Make sure all required fields are completed before submitting."
+                            : "Manage your category information below. Edit the details as needed. Changes will be saved after updating the form."}
+                        </FieldDescription>
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-name">
+                          Category Name
+                        </FieldLabel>
+                        <Input
+                          id="category-name"
+                          defaultValue=""
+                          placeholder={category?.name || "Category name"}
+                          {...register(
+                            "name",
+                            forCreate
+                              ? { required: "name is required" }
+                              : undefined,
+                          )}
+                          aria-invalid={errors.name ? "true" : "false"}
+                          className="p-2"
                         />
-                        {previewUrl && previewUrl !== category?.image && (
-                          <Button
-                            type="button"
-                            className="smooth my-1 hover:bg-red-500/30"
-                            onClick={handleCancelImage}
-                            variant="secondary"
-                          >
-                            Cancel
-                          </Button>
+                        {errors.name && (
+                          <span className="text-xs text-red-500">
+                            {(errors.name as any)?.message}
+                          </span>
                         )}
-                      </div>
-                      {errors.image && (
-                        <span className="text-xs text-red-500">
-                          {(errors.image as any)?.message}
-                        </span>
-                      )}
-                    </Field>
-                  </FieldGroup>
-                  <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="category-parent">
-                        Parent Category
-                      </FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Optionally, select a parent to nest this category."
-                          : "Optional. Choose a parent category to create a nested structure."}
-                      </FieldDescription>
-                      {!forCreate && category?.parentCategoryId?.name && (
-                        <div className="mt-1 flex items-center gap-2 text-xs opacity-80">
-                          <span>Current:</span>
-                          <Avatar className="h-5 w-5 rounded">
-                            <AvatarImage
-                              className="object-cover"
-                              src={category?.parentCategoryId?.image}
-                            />
-                            <AvatarFallback className="rounded bg-transparent">
-                              <BiSolidCategory />
-                            </AvatarFallback>
-                          </Avatar>
-                          <span>{category.parentCategoryId.name}</span>
-                        </div>
-                      )}
-                      <Controller
-                        control={control}
-                        name="parentCategoryId"
-                        render={({ field }) => (
-                          <Select
-                            value={field.value ?? "none"}
-                            onValueChange={(value) =>
-                              field.onChange(value === "none" ? null : value)
-                            }
-                          >
-                            <SelectTrigger
-                              id="category-parent"
-                              className="w-full"
-                            >
-                              <SelectValue
-                                placeholder={
-                                  !forCreate && category?.parentCategoryId?._id
-                                    ? `Current: ${category?.parentCategoryId.name}`
-                                    : "None"
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="none">None</SelectItem>
-                              {categories
-                                ?.filter((c) =>
-                                  forCreate ? true : c._id !== category?._id,
-                                )
-                                .map((c) => (
-                                  <SelectItem
-                                    key={String(c._id)}
-                                    value={String(c._id)}
-                                  >
-                                    {c.name}
-                                  </SelectItem>
-                                ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-active">Active</FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Set whether this category should be active when created."
-                          : "Toggle to enable or disable this category for the"}
-                      </FieldDescription>
-                      <div className="flex items-center gap-2">
-                        <Controller
-                          control={control}
-                          name="isActive"
-                          render={({
-                            field: { value, onChange, ...fieldProps },
-                          }) => (
-                            <Checkbox
-                              id="category-active"
-                              checked={
-                                typeof value === "boolean"
-                                  ? value
-                                  : !!category?.isActive
-                              }
-                              className="cursor-pointer"
-                              onCheckedChange={(checked) => {
-                                onChange(!!checked);
-                              }}
-                              {...fieldProps}
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-image">Image</FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Upload an image for this category."
+                            : "Main image for this category. Upload a new image to change it."}
+                        </FieldDescription>
+                        <div className="flex items-center gap-2">
+                          {(previewUrl || category?.image) && (
+                            <img
+                              className="group smooth flex h-28 w-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-zinc-500/20 object-cover shadow-xs hover:border-blue-500/20 hover:bg-blue-500/10"
+                              src={previewUrl || category?.image}
+                              alt={category?.name}
                             />
                           )}
-                        />
-                        <span className="text-sm text-zinc-600">
-                          Enable category
-                        </span>
-                      </div>
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-sortorder">
-                        Ascending order
-                      </FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Optionally specify an order number for display."
-                          : "Optional. Number for custom ordering."}
-                      </FieldDescription>
-                      <Input
-                        id="category-sortorder"
-                        type="number"
-                        placeholder={
-                          forCreate
-                            ? "Order (e.g. 1)"
-                            : category?.sortOrder !== undefined &&
-                                category?.sortOrder !== null
-                              ? String(category?.sortOrder)
-                              : "Order (e.g. 1)"
-                        }
-                        defaultValue={forCreate ? "" : undefined}
-                        {...register("sortOrder", { valueAsNumber: true })}
-                        min={0}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-discount">
-                        Discount (%)
-                      </FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Discount percentage for this category, 0-100 (optional)."
-                          : "Optional. Percentage discount for this category (0-100)."}
-                      </FieldDescription>
-                      <Input
-                        id="category-discount"
-                        type="number"
-                        placeholder={
-                          forCreate
-                            ? "0"
-                            : typeof category?.discount === "number"
-                              ? String(category?.discount)
-                              : "0"
-                        }
-                        defaultValue={forCreate ? "" : undefined}
-                        {...register("discount", {
-                          min: 0,
-                          max: 100,
-                          valueAsNumber: true,
-                        })}
-                        min={0}
-                        max={100}
-                      />
-                      {errors.discount && (
-                        <span className="text-xs text-red-500">
-                          {errors.discount.message}
-                        </span>
-                      )}
-                    </Field>
+                          <CInput
+                            accept="image/*"
+                            label=""
+                            id="category-image"
+                            profile={true}
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleImageChange}
+                          />
+                          {previewUrl && previewUrl !== category?.image && (
+                            <Button
+                              type="button"
+                              className="smooth my-1 hover:bg-red-500/30"
+                              onClick={handleCancelImage}
+                              variant="secondary"
+                            >
+                              Cancel
+                            </Button>
+                          )}
+                        </div>
+                        {errors.image && (
+                          <span className="text-xs text-red-500">
+                            {(errors.image as any)?.message}
+                          </span>
+                        )}
+                      </Field>
+                    </div>
                   </FieldGroup>
                   <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="category-seo-title">
-                        SEO Title
-                      </FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "A title for search engines. (optional)"
-                          : "Title for search engines (used in meta title)."}
-                      </FieldDescription>
-                      <Input
-                        id="category-seo-title"
-                        placeholder={
-                          forCreate
-                            ? "Meta title for SEO..."
-                            : category?.seo?.title &&
-                                category.seo.title.trim() !== ""
-                              ? category.seo.title
-                              : "Meta title for SEO..."
-                        }
-                        defaultValue={forCreate ? "" : undefined}
-                        {...register("seoTitle")}
-                      />
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="category-seo-description">
-                        SEO Description
-                      </FieldLabel>
-                      <FieldDescription>
-                        {forCreate
-                          ? "Add a meta description for SEO (optional)."
-                          : "Meta description for search engine optimization."}
-                      </FieldDescription>
-                      <Textarea
-                        id="category-seo-description"
-                        placeholder={
-                          forCreate
-                            ? "Meta description for SEO..."
-                            : category?.seo?.description &&
-                                category.seo.description.trim() !== ""
-                              ? category.seo.description
-                              : "Meta description for SEO..."
-                        }
-                        defaultValue={forCreate ? "" : undefined}
-                        {...register("seoDescription")}
-                        className="resize-none"
-                      />
-                    </Field>
+                    <div className="flex flex-col gap-4 p-2">
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-parent">
+                          Parent Category
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Optionally, select a parent to nest this category."
+                            : "Optional. Choose a parent category to create a nested structure."}
+                        </FieldDescription>
+                        {!forCreate && category?.parentCategoryId?.name && (
+                          <div className="mt-1 flex items-center gap-2 text-xs opacity-80">
+                            <span>Current:</span>
+                            <Avatar className="h-5 w-5 rounded">
+                              <AvatarImage
+                                className="object-cover"
+                                src={category?.parentCategoryId?.image}
+                              />
+                              <AvatarFallback className="rounded bg-transparent">
+                                <BiSolidCategory />
+                              </AvatarFallback>
+                            </Avatar>
+                            <span>{category.parentCategoryId.name}</span>
+                          </div>
+                        )}
+                        <Controller
+                          control={control}
+                          name="parentCategoryId"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value ?? "none"}
+                              onValueChange={(value) =>
+                                field.onChange(value === "none" ? null : value)
+                              }
+                            >
+                              <SelectTrigger
+                                id="category-parent"
+                                className="w-full p-2"
+                              >
+                                <SelectValue
+                                  placeholder={
+                                    !forCreate &&
+                                    category?.parentCategoryId?._id
+                                      ? `Current: ${category?.parentCategoryId.name}`
+                                      : "None"
+                                  }
+                                />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">None</SelectItem>
+                                {categories
+                                  ?.filter((c) =>
+                                    forCreate ? true : c._id !== category?._id,
+                                  )
+                                  .map((c) => (
+                                    <SelectItem
+                                      key={String(c._id)}
+                                      value={String(c._id)}
+                                    >
+                                      {c.name}
+                                    </SelectItem>
+                                  ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-active">
+                          Active
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Set whether this category should be active when created."
+                            : "Toggle to enable or disable this category for the"}
+                        </FieldDescription>
+                        <div className="flex items-center gap-2">
+                          <Controller
+                            control={control}
+                            name="isActive"
+                            render={({
+                              field: { value, onChange, ...fieldProps },
+                            }) => (
+                              <Checkbox
+                                id="category-active"
+                                checked={
+                                  typeof value === "boolean"
+                                    ? value
+                                    : forCreate
+                                      ? true
+                                      : !!category?.isActive
+                                }
+                                className="cursor-pointer"
+                                onCheckedChange={(checked) => {
+                                  onChange(!!checked);
+                                }}
+                                {...fieldProps}
+                              />
+                            )}
+                          />
+                          <span className="text-sm">Enable category</span>
+                        </div>
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-sortorder">
+                          Ascending order
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Optionally specify an order number for display."
+                            : "Optional. Number for custom ordering."}
+                        </FieldDescription>
+                        <Input
+                          id="category-sortorder"
+                          type="number"
+                          placeholder={
+                            forCreate
+                              ? "Order (e.g. 1)"
+                              : category?.sortOrder !== undefined &&
+                                  category?.sortOrder !== null
+                                ? String(category?.sortOrder)
+                                : "Order (e.g. 1)"
+                          }
+                          defaultValue={forCreate ? "" : undefined}
+                          {...register("sortOrder", { valueAsNumber: true })}
+                          min={0}
+                          className="p-2"
+                        />
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-discount">
+                          Discount (%)
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Discount percentage for this category, 0-100 (optional)."
+                            : "Optional. Percentage discount for this category (0-100)."}
+                        </FieldDescription>
+                        <Input
+                          id="category-discount"
+                          type="number"
+                          placeholder={
+                            forCreate
+                              ? "0"
+                              : typeof category?.discount === "number"
+                                ? String(category?.discount)
+                                : "0"
+                          }
+                          defaultValue={forCreate ? "" : undefined}
+                          {...register("discount", {
+                            min: 0,
+                            max: 100,
+                            valueAsNumber: true,
+                          })}
+                          min={0}
+                          max={100}
+                          className="p-2"
+                        />
+                        {errors.discount && (
+                          <span className="text-xs text-red-500">
+                            {errors.discount.message}
+                          </span>
+                        )}
+                      </Field>
+                    </div>
+                  </FieldGroup>
+                  <FieldGroup>
+                    <div className="flex flex-col gap-4 p-2">
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-seo-title">
+                          SEO Title
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "A title for search engines. (optional)"
+                            : "Title for search engines (used in meta title)."}
+                        </FieldDescription>
+                        <Input
+                          id="category-seo-title"
+                          placeholder={
+                            forCreate
+                              ? "Meta title for SEO..."
+                              : category?.seo?.title &&
+                                  category.seo.title.trim() !== ""
+                                ? category.seo.title
+                                : "Meta title for SEO..."
+                          }
+                          defaultValue={forCreate ? "" : undefined}
+                          {...register("seoTitle")}
+                          className="p-2"
+                        />
+                      </Field>
+                      <Field className="flex flex-col gap-2 p-2">
+                        <FieldLabel htmlFor="category-seo-description">
+                          SEO Description
+                        </FieldLabel>
+                        <FieldDescription>
+                          {forCreate
+                            ? "Add a meta description for SEO (optional)."
+                            : "Meta description for search engine optimization."}
+                        </FieldDescription>
+                        <Textarea
+                          id="category-seo-description"
+                          placeholder={
+                            forCreate
+                              ? "Meta description for SEO..."
+                              : category?.seo?.description &&
+                                  category.seo.description.trim() !== ""
+                                ? category.seo.description
+                                : "Meta description for SEO..."
+                          }
+                          defaultValue={forCreate ? "" : undefined}
+                          {...register("seoDescription")}
+                          className="resize-none p-2"
+                        />
+                      </Field>
+                    </div>
                   </FieldGroup>
                 </div>
                 {isError && (

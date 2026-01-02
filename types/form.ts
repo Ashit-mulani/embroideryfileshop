@@ -23,9 +23,8 @@ export function getFile(formData: FormData, key: string): File | undefined {
 }
 
 export function getFiles(formData: FormData, key: string): File[] {
-  return formData
-    .getAll(key)
-    .filter((file) => file instanceof File && file.size > 0) as File[];
+  const files = formData.getAll(key);
+  return files.filter((f): f is File => f instanceof File);
 }
 
 export function getStringArray(formData: FormData, field: string): string[] {
@@ -63,7 +62,7 @@ export type ProductFormData = {
   categoryId?: string;
   productDetails?: string;
   isActive?: boolean;
-  keywords?: string[];
+  keywords?: string | null;
   file?: File | null;
   images?: File[];
 };

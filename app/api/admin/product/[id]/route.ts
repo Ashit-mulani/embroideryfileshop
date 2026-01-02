@@ -12,7 +12,6 @@ import {
   getNumber,
   getFile,
   getStringArray,
-  getFiles,
 } from "@/types/form";
 import { parseFormBody } from "@/utils/body";
 import { getIdFromRequest } from "@/utils/request";
@@ -43,7 +42,6 @@ export const PUT = funcHandler(async function (
   const isActive = getBoolean(formData, "isActive");
   const keywords = getStringArray(formData, "keywords");
   const file = getFile(formData, "file");
-  const imagesFiles = getFiles(formData, "images");
 
   await db();
 
@@ -99,18 +97,14 @@ export const PUT = funcHandler(async function (
     product.objectKey = objectKey;
   }
 
-  if (imagesFiles && imagesFiles.length > 0) {
-    const images = await Promise.all(
-      imagesFiles.map(
-        async (imgFile) => await put({ file: imgFile }, "products"),
-      ),
-    );
-    product.images = images;
-  }
-
   await product.save();
 
-  return successRes(product, "Product updated successfully", 200);
+  const updateProduct = await Product.findById(product._id).populate({
+    path: "categoryId",
+    select: "name image",
+  });
+
+  return successRes(updateProduct, "Product updated successfully", 200);
 });
 
 export const DELETE = funcHandler(async function (
@@ -155,7 +149,10 @@ export const GET = funcHandler(async function (
 
   await db();
 
-  const product = await Product.findById(id);
+  const product = await Product.findById(id).populate({
+    path: "categoryId",
+    select: "name image",
+  });
 
   if (!product) {
     return errorRes("product not found", 404);

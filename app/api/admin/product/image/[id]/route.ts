@@ -70,7 +70,12 @@ export const PATCH = funcHandler(async function (
 
   await product.save();
 
-  return successRes(product, "product images updated", 200);
+  const updateProduct = await Product.findById(product._id).populate({
+    path: "categoryId",
+    select: "name image",
+  });
+
+  return successRes(updateProduct, "product images updated", 200);
 });
 
 export const PUT = funcHandler(async function (
@@ -126,5 +131,10 @@ export const PUT = funcHandler(async function (
 
   await product.save();
 
-  return successRes(product, "Selected product images deleted", 200);
+  const updateProduct = await Product.findById(product._id).populate({
+    path: "categoryId",
+    select: "name image",
+  });
+
+  return successRes(updateProduct, "Selected product images deleted", 200);
 });

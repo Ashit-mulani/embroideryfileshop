@@ -3,8 +3,9 @@ import { CategoryFormData } from "@/types/form";
 import { ResponseData } from "@/types/route-type";
 import { AxiosError } from "axios";
 
+// Create category
 export const adminCreateCategory = async (
-  data: CategoryFormData
+  data: CategoryFormData,
 ): Promise<ResponseData> => {
   try {
     const formData = new FormData();
@@ -15,8 +16,8 @@ export const adminCreateCategory = async (
       formData.append("isActive", String(data.isActive));
     if (data.sortOrder !== undefined)
       formData.append("sortOrder", String(data.sortOrder));
-    if (data.descount !== undefined)
-      formData.append("descount", String(data.descount));
+    if (data.discount !== undefined)
+      formData.append("descount", String(data.discount));
     if (data.seoTitle !== undefined) formData.append("seoTitle", data.seoTitle);
     if (data.seoDescription !== undefined)
       formData.append("seoDescription", data.seoDescription);
@@ -35,9 +36,10 @@ export const adminCreateCategory = async (
   }
 };
 
+// Update category
 export const adminUpdateCategory = async (
   id: string,
-  data: CategoryFormData
+  data: CategoryFormData,
 ): Promise<ResponseData> => {
   try {
     const formData = new FormData();
@@ -48,8 +50,8 @@ export const adminUpdateCategory = async (
       formData.append("isActive", String(data.isActive));
     if (data.sortOrder !== undefined)
       formData.append("sortOrder", String(data.sortOrder));
-    if (data.descount !== undefined)
-      formData.append("descount", String(data.descount));
+    if (data.discount !== undefined)
+      formData.append("descount", String(data.discount));
     if (data.seoTitle !== undefined) formData.append("seoTitle", data.seoTitle);
     if (data.seoDescription !== undefined)
       formData.append("seoDescription", data.seoDescription);
@@ -71,8 +73,9 @@ export const adminUpdateCategory = async (
   }
 };
 
+// Delete category
 export const adminDeleteCategory = async (
-  id: string
+  id: string,
 ): Promise<ResponseData> => {
   try {
     const res = await api.delete(`/api/admin/category/${id}`);

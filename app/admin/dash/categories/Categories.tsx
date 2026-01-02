@@ -101,10 +101,10 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
         );
         break;
       case "High-Low":
-        filtered.sort((a, b) => (b?.descount || 0) - (a?.descount || 0));
+        filtered.sort((a, b) => (b?.discount || 0) - (a?.discount || 0));
         break;
       case "Low-High":
-        filtered.sort((a, b) => (a?.descount || 0) - (b?.descount || 0));
+        filtered.sort((a, b) => (a?.discount || 0) - (b?.discount || 0));
         break;
       default:
         break;

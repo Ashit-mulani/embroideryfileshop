@@ -7,7 +7,6 @@ const productSchema = new Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 100,
     },
     slug: {
       type: String,

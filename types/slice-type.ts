@@ -51,7 +51,7 @@ export type ProductSlice = {
   isActive?: boolean;
   averageRating?: number;
   keywords?: string[];
-  file?: string;
+  objectKey?: string;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };

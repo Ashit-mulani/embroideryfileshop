@@ -44,7 +44,13 @@ export const POST = funcHandler(async function (
   const file = getFile(formData, "file");
   const imagesFiles = getFiles(formData, "images");
 
-  validateFields({ title, price, categoryId, file, imagesFiles });
+  validateFields({
+    title,
+    price,
+    categoryId,
+    file,
+    imagesFiles,
+  });
 
   await db();
 
@@ -90,7 +96,12 @@ export const POST = funcHandler(async function (
     return errorRes("Failed to create product, please try later", 500);
   }
 
-  return successRes(product, "Product create successfully", 200);
+  const newProduct = await Product.findById(product._id).populate({
+    path: "categoryId",
+    select: "name image",
+  });
+
+  return successRes(newProduct, "Product create successfully", 200);
 });
 
 export const GET = funcHandler(async function (
