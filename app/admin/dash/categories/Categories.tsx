@@ -35,6 +35,7 @@ import { TbSortAscendingNumbers } from "react-icons/tb";
 import { TbSortDescendingNumbers } from "react-icons/tb";
 import { MdOutlineArrowOutward } from "react-icons/md";
 import { FiArrowDownLeft } from "react-icons/fi";
+import Nodata from "@/components/mod/shared/Nodata";
 
 export default function Categories({ data }: { data: CategorySlice[] | any }) {
   const dispatch = useAppDispatch();
@@ -359,21 +360,13 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center">
-          <img
-            src="/no-data.svg"
-            alt="No data"
-            className="mb-4 h-48 w-48 opacity-70"
-          />
-          <p className="text-muted-foreground text-sm font-medium italic">
-            No categories found.
-          </p>
+        <Nodata title="No category found.">
           <CategoryCard forCreate={true} categories={categories}>
             <Button className="mt-4">
               <IoMdAdd /> Category
             </Button>
           </CategoryCard>
-        </div>
+        </Nodata>
       )}
     </div>
   );

@@ -11,7 +11,6 @@ import {
   deleteCategory,
   updateCategory,
 } from "../store/slice/admin/category-slice";
-import { useRouter } from "next/navigation";
 
 export function useCreateCategory() {
   const dispatch = useAppDispatch();

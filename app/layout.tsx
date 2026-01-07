@@ -4,6 +4,7 @@ import "./globals.css";
 import ReduxProvider from "@/lib/providers/redux-provider";
 import QueryProvider from "@/lib/providers/query-provider";
 import AdminBodyTheme from "./custom-admin-theme";
+import AppRouterNProgress, { ProgressProvider } from "@/hooks/use-jsLoader";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -45,10 +46,13 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
       >
-        <ReduxProvider>
-          <QueryProvider>{children}</QueryProvider>
-          <AdminBodyTheme />
-        </ReduxProvider>
+        <ProgressProvider>
+          <ReduxProvider>
+            <QueryProvider>{children}</QueryProvider>
+            <AppRouterNProgress />
+            <AdminBodyTheme />
+          </ReduxProvider>
+        </ProgressProvider>
       </body>
     </html>
   );

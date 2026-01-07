@@ -1,3 +1,5 @@
+import { CategorySlice, ProductSlice } from "./slice-type";
+
 export type TokenData = {
   _id?: string;
   email?: string;
@@ -41,4 +43,37 @@ export type ProductInput = {
   keywords?: string[];
   objectKey?: string;
   file?: File;
+};
+
+type DiscountRange = {
+  max: number;
+};
+
+type PriceRange = {
+  minPrice: number;
+  maxPrice: number;
+};
+
+export type CategoryProductDataRes = {
+  category: CategorySlice;
+  chiledCategories: CategorySlice[];
+  products: ProductSlice[];
+  price: PriceRange;
+  discount: DiscountRange;
+};
+
+export type ProductDataRes = {
+  product: ProductSlice;
+  relatedProduct: ProductSlice[] | any[];
+};
+
+type LayoutCategoryShowcase = {
+  category: CategorySlice;
+  products: ProductSlice[];
+};
+
+export type LayoutDataRes = {
+  banner: string;
+  categoryShowcase: LayoutCategoryShowcase[];
+  products: ProductSlice[];
 };

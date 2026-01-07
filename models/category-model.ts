@@ -46,10 +46,6 @@ const categorySchema = new Schema(
   },
 );
 
-if (models.Category) {
-  delete models.Category;
-}
-
 const Category = models.Category || model("Category", categorySchema);
 
 export default Category;

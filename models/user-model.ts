@@ -35,7 +35,7 @@ const userSchema = new Schema(
       type: Boolean,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const User = models.User || model("User", userSchema);

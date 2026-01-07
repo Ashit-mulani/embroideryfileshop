@@ -2,15 +2,16 @@ import { api } from "@/lib/axios";
 import { ResponseData } from "@/types/route-type";
 import { getDeviceInfo } from "@/utils/device";
 import type { AxiosError } from "axios";
+import axios from "axios";
 
 async function getDeviceInfoWithTimeout(
-  timeoutMs = 5000
+  timeoutMs = 5000,
 ): Promise<any | undefined> {
   try {
     return await Promise.race([
       getDeviceInfo(),
       new Promise<undefined>((resolve) =>
-        setTimeout(() => resolve(undefined), timeoutMs)
+        setTimeout(() => resolve(undefined), timeoutMs),
       ),
     ]);
   } catch {
@@ -72,6 +73,20 @@ export const me = async (): Promise<ResponseData> => {
 export const logout = async (): Promise<ResponseData> => {
   try {
     const res = await api.post("/api/auth/logout");
+    return res.data;
+  } catch (error: AxiosError | any) {
+    const errorRes = error?.response?.data as ResponseData;
+    throw new Error(errorRes.message || "");
+  }
+};
+
+export const meSafe = async (): Promise<ResponseData> => {
+  try {
+    const res = await axios.post(
+      "/api/auth/refresh",
+      {},
+      { withCredentials: true },
+    );
     return res.data;
   } catch (error: AxiosError | any) {
     const errorRes = error?.response?.data as ResponseData;

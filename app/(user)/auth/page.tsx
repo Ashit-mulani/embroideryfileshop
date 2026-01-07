@@ -79,9 +79,14 @@ const SignUp = () => {
         )}
       </div>
       <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-zinc-400">
-        <Link href={"/"}>
-          <Button variant="ghost">Back</Button>
-        </Link>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            router.back();
+          }}
+        >
+          Back
+        </Button>
         <p className="flex items-center gap-2">
           <span className="hover:text-blue-600 hover:underline">
             Terms of Use

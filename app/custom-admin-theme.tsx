@@ -8,9 +8,9 @@ export default function AdminBodyTheme() {
 
   useEffect(() => {
     if (path && path.startsWith("/admin/dash")) {
-      document.body.classList.add("dark");
+      document.body.classList.add("admin");
       return () => {
-        document.body.classList.remove("dark");
+        document.body.classList.remove("admin");
       };
     }
   }, [path]);

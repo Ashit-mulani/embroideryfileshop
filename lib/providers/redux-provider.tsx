@@ -18,7 +18,7 @@ export default function ReduxProvider({
 }) {
   return (
     <Provider store={store}>
-      <InitRedux data={data} />
+      {/* <InitRedux data={data} /> */}
       {children}
     </Provider>
   );

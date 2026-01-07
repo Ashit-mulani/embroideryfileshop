@@ -11,12 +11,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import Logo from "@/components/mod/shared/Logo";
 import Link from "next/link";
 import { BiSolidCategory } from "react-icons/bi";
 import { usePathname } from "next/navigation";
 import { SquareChartGantt } from "lucide-react";
 import { MdSpaceDashboard } from "react-icons/md";
-import { IoLogoDocker } from "react-icons/io5";
 import { MdFeedback } from "react-icons/md";
 
 const overview = [
@@ -44,12 +44,9 @@ export default function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar>
+    <Sidebar className="dark admin">
       <SidebarHeader className="border-b">
-        <div className="SSN flex items-center gap-2 p-1 text-xl">
-          <IoLogoDocker size={26} />
-          Brand-Name
-        </div>
+        <Logo className="text-white" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -59,8 +56,7 @@ export default function AppSidebar() {
               <SidebarMenuItem key={m.name}>
                 <Link href={m.path} className="w-full">
                   <SidebarMenuButton
-                    isActive={pathname === m.path}
-                    className="text-muted-foreground"
+                    className={`${pathname === m.path ? "bg-zinc-100 text-black hover:bg-zinc-100 hover:text-black" : "text-muted-foreground"} `}
                   >
                     {m.icon}
                     <span>{m.name}</span>
@@ -77,8 +73,7 @@ export default function AppSidebar() {
               <SidebarMenuItem key={m.name}>
                 <Link href={m.path} className="w-full">
                   <SidebarMenuButton
-                    isActive={pathname === m.path}
-                    className="text-muted-foreground"
+                    className={`${pathname === m.path ? "bg-zinc-100 text-black hover:bg-zinc-100 hover:text-black" : "text-muted-foreground"} `}
                   >
                     {m.icon}
                     <span>{m.name}</span>
@@ -93,8 +88,7 @@ export default function AppSidebar() {
         <SidebarMenuItem>
           <Link href="/admin/dash/feedbacks" className="w-full">
             <SidebarMenuButton
-              isActive={pathname === "/admin/dash/feedbacks"}
-              className="text-muted-foreground"
+              className={`${pathname === "/admin/dash/feedbacks" ? "bg-zinc-100 text-black hover:bg-zinc-100 hover:text-black" : "text-muted-foreground"} `}
             >
               <MdFeedback /> Feedbacks
             </SidebarMenuButton>

@@ -5,7 +5,7 @@ export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === "/admin/auth" || pathname === "/auth") {
-    return NextResponse.next();
+    return;
   }
 
   const rt = req.cookies.get("refresh_token")?.value;
@@ -50,14 +50,14 @@ export default async function proxy(req: NextRequest) {
         return NextResponse.redirect(
           pathname.startsWith("/admin")
             ? new URL("/admin/auth", req.url)
-            : new URL("/auth", req.url)
+            : new URL("/auth", req.url),
         );
       }
     } catch (error) {
       return NextResponse.redirect(
         pathname.startsWith("/admin")
           ? new URL("/admin/auth", req.url)
-          : new URL("/auth", req.url)
+          : new URL("/auth", req.url),
       );
     }
   }
@@ -66,5 +66,5 @@ export default async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/dash/:path*"],
+  matcher: ["/admin/dash/:path*", "/user", "/user/:path*"],
 };

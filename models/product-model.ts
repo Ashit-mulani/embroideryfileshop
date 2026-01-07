@@ -75,10 +75,6 @@ const productSchema = new Schema(
   { timestamps: true },
 );
 
-if (models.Product) {
-  delete models.Product;
-}
-
 const Product = models.Product || model("Product", productSchema);
 
 export default Product;

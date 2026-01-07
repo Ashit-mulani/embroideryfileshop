@@ -1,143 +1,102 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { ReactNode, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
-NProgress.configure({
-  showSpinner: false,
-  trickleSpeed: 200,
-  minimum: 0.08,
-  speed: 400,
-});
+export function ProgressProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
 
-type ResourceEntry = PerformanceResourceTiming & { initiatorType?: string };
-type Timer = ReturnType<typeof setTimeout> | null;
+  useEffect(() => {
+    NProgress.configure({
+      showSpinner: false,
+      trickleSpeed: 80,
+    });
 
-export const Jsloader = () => {
+    const start = () => NProgress.start();
+    const done = () => NProgress.done();
+
+    const methodsToWrap = ["push", "replace", "refresh"] as const;
+    const originals: Partial<Record<(typeof methodsToWrap)[number], any>> = {};
+
+    methodsToWrap.forEach((method) => {
+      originals[method] = (router as any)[method];
+
+      (router as any)[method] = (...args: any) => {
+        start();
+
+        originals[method](...args);
+        setTimeout(() => {
+          done();
+        }, 400);
+
+        return;
+      };
+    });
+
+    return () => {
+      methodsToWrap.forEach((method) => {
+        (router as any)[method] = originals[method];
+      });
+
+      done();
+    };
+  }, [router]);
+
+  return <>{children}</>;
+}
+
+export default function AppRouterNProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Helper to check if loader should be suppressed
-  const isAuthRoute = pathname === "/auth" || pathname === "/admin/auth";
-
-  const navigationStart = useRef<number | null>(null);
-  const progressStarted = useRef<boolean>(false);
-  const slowNavTimer = useRef<Timer>(null);
-
   useEffect(() => {
-    if (progressStarted.current) {
-      NProgress.done();
-      progressStarted.current = false;
-    }
-
-    navigationStart.current = null;
-
-    if (slowNavTimer.current) {
-      clearTimeout(slowNavTimer.current);
-      slowNavTimer.current = null;
-    }
-  }, [pathname, searchParams]);
-
-  const startProgress = () => {
-    if (isAuthRoute) return;
-    if (!progressStarted.current) {
-      progressStarted.current = true;
-      NProgress.start();
-    }
-  };
-
-  const isNextJsResource = (entry: ResourceEntry) => {
-    return (
-      entry.initiatorType === "script" ||
-      entry.name.includes("/_next/static/chunks/") ||
-      entry.name.includes("/_next/static/")
-    );
-  };
-
-  const isNetworkLoad = (entry: ResourceEntry) => entry.transferSize > 0;
-
-  useEffect(() => {
-    if (isAuthRoute) {
-      // In case loader was shown previously, make sure to finish it
-      NProgress.done();
-      progressStarted.current = false;
-      return;
-    }
-
-    const observer = new PerformanceObserver((list) => {
-      if (!navigationStart.current) return;
-
-      for (const entry of list.getEntries() as ResourceEntry[]) {
-        if (entry.startTime < navigationStart.current) continue;
-        if (!isNextJsResource(entry)) continue;
-
-        if (isNetworkLoad(entry)) {
-          startProgress();
-          break;
-        }
-      }
+    NProgress.configure({
+      showSpinner: false,
+      trickleSpeed: 80,
     });
 
-    try {
-      observer.observe({ type: "resource", buffered: true });
-    } catch {}
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const anchor = target.closest("a");
 
-    const beginNavigation = () => {
-      if (isAuthRoute) return;
-      navigationStart.current = performance.now();
-      progressStarted.current = false;
-
-      slowNavTimer.current = setTimeout(() => {
-        if (!progressStarted.current && !isAuthRoute) startProgress();
-      }, 500);
-    };
-
-    const handleClick = (e: MouseEvent) => {
-      if (isAuthRoute) return;
-      const target = e.target as HTMLElement | null;
-      const link = target?.closest("a");
-      if (!link) return;
-      if (!(link instanceof HTMLAnchorElement)) return;
-
-      if (link.target === "_blank") return;
-      if (link.hasAttribute("download")) return;
-
-      const href = link.getAttribute("href");
-      if (!href) return;
-
-      if (
-        href.startsWith("mailto:") ||
-        href.startsWith("tel:") ||
-        href.startsWith("blob:") ||
-        href.startsWith("data:")
-      ) {
+      if (target.closest(".no-loader")) {
         return;
       }
 
-      if (!href.startsWith("/") && !href.startsWith(location.origin)) return;
-
-      const next = new URL(link.href, location.href);
-      const current = new URL(location.href);
-
-      if (
-        next.pathname !== current.pathname ||
-        next.search !== current.search
-      ) {
-        beginNavigation();
+      if (anchor && anchor.href) {
+        if (anchor.href !== window.location.href) {
+          NProgress.start();
+        }
       }
     };
 
-    document.addEventListener("click", handleClick);
+    document.addEventListener("click", handleAnchorClick);
 
     return () => {
-      observer.disconnect();
-      document.removeEventListener("click", handleClick);
-
-      if (slowNavTimer.current) clearTimeout(slowNavTimer.current);
+      document.removeEventListener("click", handleAnchorClick);
     };
-  }, [isAuthRoute]); // re-run effect if route changes
+  }, []);
+
+  useEffect(() => {
+    NProgress.done();
+  }, [pathname, searchParams]);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        NProgress.done();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
 
   return null;
-};
+}

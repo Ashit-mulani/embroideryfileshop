@@ -14,7 +14,7 @@ export default function AdminDashboardLayout({
     <>
       <AdminAuth>
         <SidebarProvider>
-          <div className="dark admin bg-background flex w-full">
+          <div className="bg-background flex w-full">
             <AppSidebar />
             <main className="flex min-w-0 flex-1 flex-col">
               <div className="bg-background sticky top-0 z-30 flex w-full items-center gap-1 p-2">

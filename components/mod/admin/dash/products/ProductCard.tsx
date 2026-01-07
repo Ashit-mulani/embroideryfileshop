@@ -696,7 +696,7 @@ const ProductCard = ({
                           : "Upload a new file to replace the existing product file."}
                       </FieldDescription>
                       {!forCreate && product?.objectKey && (
-                        <div className="flex items-center gap-1 text-xs text-blue-400">
+                        <div className="flex items-center gap-1 text-xs text-blue-500">
                           <FileText size={18} />
                           {product?.objectKey.split("/")[2]}
                         </div>
@@ -784,7 +784,7 @@ const ProductCard = ({
                           <Button
                             type="button"
                             variant="secondary"
-                            className="dark:text-blue-400"
+                            className="text-blue-500"
                           >
                             <TextCursorInput />
                             {forCreate ? "Add" : "Edit"}
