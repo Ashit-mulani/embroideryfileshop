@@ -9,11 +9,15 @@ import { generateAccessToken, generateRefreshToken } from "@/utils/token";
 import RefreshToken from "@/models/refreshtoken-model";
 import { setAccessToken, setRefreshToken } from "@/utils/cookies";
 import { isDeviceMatch } from "@/utils/device";
+import Cart from "@/models/cart-model";
+import WishList from "@/models/wishlist-model";
+
+const PRODUCT_POPULATE_FIELDS = "_id slug title price discount images isActive";
 
 function getMissingFields(
   user: any,
   providerName: string | undefined,
-  providerProfilePhoto: string | undefined
+  providerProfilePhoto: string | undefined,
 ) {
   const updates: { name?: string; profilePhoto?: string } = {};
 
@@ -26,7 +30,7 @@ function getMissingFields(
 }
 
 export const POST = funcHandler(async function (
-  req: Request
+  req: Request,
 ): Promise<Response> {
   const { code, device } = await parseBody(req);
 
@@ -70,7 +74,7 @@ export const POST = funcHandler(async function (
 
     if (device && user) {
       const hasThisDevice = user.devices?.some((d: any) =>
-        isDeviceMatch(d, device)
+        isDeviceMatch(d, device),
       );
       if (!hasThisDevice) {
         await User.updateOne({ _id: user._id }, { $push: { devices: device } });
@@ -101,7 +105,7 @@ export const POST = funcHandler(async function (
             updatedAt: new Date(),
           },
         },
-        { new: true, upsert: true }
+        { new: true, upsert: true },
       );
     } else if (hasGoogleProvider) {
       const updates = {
@@ -118,7 +122,7 @@ export const POST = funcHandler(async function (
         {
           $set: updates,
         },
-        { new: true }
+        { new: true },
       );
     } else {
       const updates = {
@@ -138,7 +142,7 @@ export const POST = funcHandler(async function (
           },
           $set: updates,
         },
-        { new: true }
+        { new: true },
       );
     }
 
@@ -166,7 +170,7 @@ export const POST = funcHandler(async function (
     if (!refreshToken) {
       return errorRes(
         "There was an issue completing your login. Please try again",
-        500
+        500,
       );
     }
 
@@ -185,7 +189,22 @@ export const POST = funcHandler(async function (
     delete userObj.devices;
     delete userObj.providers;
 
-    return successRes(userObj, "Login successful!", 200);
+    const [cart, wishList] = await Promise.all([
+      Cart.findOne({ userId: user._id }).populate({
+        path: "productIds",
+        select: PRODUCT_POPULATE_FIELDS,
+      }),
+      WishList.findOne({ userId: user._id }).populate({
+        path: "productIds",
+        select: PRODUCT_POPULATE_FIELDS,
+      }),
+    ]);
+
+    return successRes(
+      { user: userObj, cart, wishList },
+      "Login successful!",
+      200,
+    );
   } catch (error) {
     return errorRes("Failed to login with Google, try again", 500);
   }

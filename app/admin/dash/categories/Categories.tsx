@@ -124,7 +124,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
         <div className="flex w-full items-center justify-between gap-2">
           <Header title="Categories" icon={<BiSolidCategory />} />
           <CategoryCard forCreate={true} categories={categories}>
-            <Button size="sm" variant="outline">
+            <Button size="sm">
               <IoMdAdd /> Category
             </Button>
           </CategoryCard>
@@ -156,7 +156,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                   }}
                   className={
                     filter === ""
-                      ? "bg-primary text-accent-foreground"
+                      ? "bg-secondary text-accent-foreground"
                       : undefined
                   }
                 >
@@ -174,7 +174,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "A-Z"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -187,7 +187,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "Z-A"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -206,7 +206,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "ascending"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -219,7 +219,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "descending"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -238,7 +238,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "High-Low"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -251,7 +251,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     }}
                     className={
                       filter === "Low-High"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >

@@ -61,10 +61,8 @@ import {
 } from "@/components/ui/select";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -271,10 +269,10 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
   const totalProducts: number = filteredProducts.length;
   const totalPages: number = Math.ceil(totalProducts / pageSize);
 
-  // Whenever filter, search, or adminProducts changes, reset to page 1
+  // Whenever filter or search changes, reset to page 1
   useEffect(() => {
     setCurrentPage(1);
-  }, [filter, search, adminProducts, pageSize]);
+  }, [filter, search]);
 
   // Get products for current page
   const paginatedProducts = useMemo<ProductSlice[]>(() => {
@@ -310,7 +308,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
           <Header title="Products" icon={<SquareChartGantt />} />
           <ProductCard forCreate={true}>
             <span>
-              <Button size="sm" variant="outline">
+              <Button size="sm">
                 <IoMdAdd /> Product
               </Button>
             </span>
@@ -344,7 +342,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                   }}
                   className={
                     filter === ""
-                      ? "bg-primary text-accent-foreground"
+                      ? "bg-secondary text-accent-foreground"
                       : undefined
                   }
                 >
@@ -374,7 +372,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "A-Z"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -387,7 +385,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "Z-A"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -406,7 +404,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "price-High-Low"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -419,7 +417,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "price-Low-High"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -438,7 +436,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "rating-high-low"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -451,7 +449,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "rating-low-high"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -470,7 +468,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "discount-High-Low"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -483,7 +481,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     }}
                     className={
                       filter === "discount-Low-High"
-                        ? "bg-primary text-accent-foreground"
+                        ? "bg-secondary text-accent-foreground"
                         : undefined
                     }
                   >
@@ -621,13 +619,13 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                       <span className="font-medium">
                         {typeof p.price === "number" &&
                         typeof p.discount === "number"
-                          ? `₹${Math.round(
+                          ? `$${Math.round(
                               p.price - (p.price * p.discount) / 100,
                             )}`
                           : "—"}
                       </span>
                       <div className="flex gap-1 text-[10px] text-zinc-500">
-                        <span>₹{p.price}</span>
+                        <span>${p.price}</span>
                         <span>({p.discount}% off)</span>
                       </div>
                     </div>
@@ -644,7 +642,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                       }}
                       size="icon-sm"
                       variant="secondary"
-                      className="opacity"
+                      className="opacity no-loader"
                       disabled={downloadingId === p._id}
                     >
                       {downloadingId === p._id ? <Loader /> : <Download />}

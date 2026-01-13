@@ -28,10 +28,10 @@ export default async function page() {
 
   return (
     <main>
-      {data?.banner && (
+      {data?.layout?.banner && (
         <section className="relative w-full">
           <img
-            src={data?.banner}
+            src={data?.layout?.banner}
             alt={"name"}
             className="w-full object-cover object-top"
           />
@@ -89,9 +89,9 @@ export default async function page() {
       )}
       <section className="flex flex-col gap-4 p-2 md:p-4">
         <h2 className="truncate px-1 text-lg font-semibold">
-          Products You May Like
+          Recommended Products by Us
         </h2>
-        <SearchProductList nav={false} products={data?.products} />
+        <SearchProductList nav={false} products={data?.layout?.productsIds} />
       </section>
     </main>
   );

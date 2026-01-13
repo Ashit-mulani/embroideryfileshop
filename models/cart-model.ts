@@ -1,5 +1,4 @@
-import { Schema, model, models, Types } from "mongoose";
-import { itemSchema } from "./helpers/iteam-model";
+import { Schema, model, models, Types, deleteModel } from "mongoose";
 
 const cartSchema = new Schema(
   {
@@ -10,13 +9,20 @@ const cartSchema = new Schema(
       unique: true,
       index: true,
     },
-    items: {
-      type: [itemSchema],
-      default: [],
-    },
+    productIds: [
+      {
+        type: Types.ObjectId,
+        ref: "Product",
+        required: true,
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
+
+if (models.Cart) {
+  deleteModel("Cart");
+}
 
 const Cart = models.Cart || model("Cart", cartSchema);
 

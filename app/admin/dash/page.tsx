@@ -1,5 +1,5 @@
 const page = () => {
-  return <div>admin dashboard . . . .</div>;
+  return <div>Dashboard</div>;
 };
 
 export default page;

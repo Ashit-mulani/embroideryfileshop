@@ -10,6 +10,11 @@ import { getFile, getStringArray } from "@/types/form";
 import { put } from "@/lib/aws/put";
 
 export const POST = funcHandler(async (req: Request): Promise<Response> => {
+  const DEFAULT_SORT: Record<string, 1 | -1> = {
+    discount: -1,
+    averageRating: -1,
+  };
+
   const { admin, isAdmin } = await verifyAdmin();
 
   if (!isAdmin || !admin) {
@@ -32,10 +37,8 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
 
   const updateBody: Record<string, any> = {};
   if (banner) updateBody.banner = url || "";
-  if (categoriesIds && categoriesIds.length > 0)
-    updateBody.categoriesIds = categoriesIds;
-  if (productsIds && productsIds.length > 0)
-    updateBody.productsIds = productsIds;
+  if (categoriesIds) updateBody.categoriesIds = categoriesIds;
+  if (productsIds) updateBody.productsIds = productsIds;
 
   let layout = await Layout.findOne();
 
@@ -44,9 +47,39 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
     await layout.save();
   } else {
     await Layout.updateOne({}, updateBody);
+
+    layout = await Layout.findOne();
   }
 
-  const updatedLayout = await Layout.findOne();
+  const updatedLayout = await Layout.findOne().populate("productsIds");
 
-  return successRes(updatedLayout, "layout updated successfully", 200);
+  const categoryShowcase: any[] = [];
+
+  if (updatedLayout) {
+    const categories = await Category.find({
+      _id: { $in: updatedLayout.categoriesIds || [] },
+      isActive: true,
+    }).select("name slug image");
+
+    for (const category of categories) {
+      const topProducts = await Product.find({
+        categoryId: category._id,
+        isActive: true,
+      })
+        .sort(DEFAULT_SORT)
+        .limit(4)
+        .select("title slug price discount images averageRating");
+
+      categoryShowcase.push({
+        category,
+        products: topProducts,
+      });
+    }
+  }
+
+  return successRes(
+    { layout: updatedLayout, categoryShowcase },
+    "layout updated successfully",
+    200,
+  );
 });

@@ -16,7 +16,7 @@ const Price = ({
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2", className)}>
       <span className={cn("text-foreground font-semibold", firstText)}>
-        ₹
+        $
         {typeof product.price === "number" &&
         typeof product.discount === "number"
           ? Math.round(product.price - (product.price * product.discount) / 100)
@@ -29,7 +29,7 @@ const Price = ({
             secondText,
           )}
         >
-          ₹{product.price}
+          ${product.price}
         </span>
       )}
       {product.discount && product?.discount > 0 && (

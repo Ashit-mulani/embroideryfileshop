@@ -9,7 +9,7 @@ import RefreshToken from "@/models/refreshtoken-model";
 import { setAccessToken, setRefreshToken } from "@/utils/cookies";
 
 export const POST = funcHandler(async function (
-  req: Request
+  req: Request,
 ): Promise<Response> {
   const { email, otpCode } = await parseBody(req);
 
@@ -18,8 +18,6 @@ export const POST = funcHandler(async function (
   await db();
 
   const admin = await User.findOne({ email });
-
-  console.log(admin);
 
   if (!admin) {
     return errorRes("admin not found with this email!", 404);
@@ -58,7 +56,7 @@ export const POST = funcHandler(async function (
   if (!refreshToken) {
     return errorRes(
       "There was an issue completing your login. Please try again",
-      500
+      500,
     );
   }
 

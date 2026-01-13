@@ -26,10 +26,10 @@ const Nodata: React.FC<NodataProps> = ({ title, children, back = true }) => {
       {back && (
         <Button
           variant="outline"
-          onClick={() => router.back()}
+          onClick={() => router.push("/")}
           className="mt-5 rounded-full px-4"
         >
-          <ArrowLeft /> Go Back
+          <ArrowLeft /> Go Home
         </Button>
       )}
       {children}

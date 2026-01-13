@@ -1,4 +1,4 @@
-import { AddtoWishListTwo, BuyNow } from "@/components/mod/shared/ActionBtn";
+import { AddtoCartTwo, BuyNow } from "@/components/mod/shared/ActionBtn";
 import Feturecard from "@/components/mod/shared/Feturecard";
 import Nodata from "@/components/mod/shared/Nodata";
 import Price from "@/components/mod/shared/Price";
@@ -32,10 +32,7 @@ export default async function ({ params }: { params: { slug: string } }) {
 
   if (!data) {
     return (
-      <Nodata
-        title="Something went wrong, Failed to get product, please try later"
-        back={false}
-      />
+      <Nodata title="Something went wrong, Failed to get product, please try later" />
     );
   }
 
@@ -97,7 +94,7 @@ export default async function ({ params }: { params: { slug: string } }) {
                 className="items-baseline"
               />
               <div className="flex w-full flex-wrap items-center gap-2 font-bold">
-                <AddtoWishListTwo product={data?.product} />
+                <AddtoCartTwo product={data?.product} />
                 <BuyNow product={data?.product} />
               </div>
               <div className="flex flex-col gap-4">

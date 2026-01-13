@@ -66,3 +66,9 @@ export type ProductFormData = {
   file?: File | null;
   images?: File[];
 };
+
+export type LayoutFormData = {
+  banner?: File | null;
+  categoriesIds?: string[];
+  productsIds?: string[];
+};

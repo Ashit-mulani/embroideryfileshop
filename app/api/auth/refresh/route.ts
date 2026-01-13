@@ -13,6 +13,11 @@ import {
   setRefreshToken,
 } from "@/utils/cookies";
 import { TokenData } from "@/types/route-type";
+import Cart from "@/models/cart-model";
+import WishList from "@/models/wishlist-model";
+import User from "@/models/user-model";
+
+const PRODUCT_POPULATE_FIELDS = "_id slug title price discount images isActive";
 
 export const POST = funcHandler(async function (req: Request): Promise<any> {
   const token = await getRefreshToken();
@@ -57,12 +62,14 @@ export const POST = funcHandler(async function (req: Request): Promise<any> {
     return errorRes("Refresh token data invalid", 404);
   }
 
-  const user = {
-    ...refreshTokenDoc?.userSnapshot,
-    _id: refreshTokenDoc?.userId,
-  };
+  const user = await User.findById(refreshTokenDoc?.userId);
 
-  const at = await generateAccessToken(user);
+  const at = await generateAccessToken({
+    _id: user._id,
+    email: user.email,
+    name: user.name,
+    profilePhoto: user.profilePhoto,
+  });
 
   let rt = refreshTokenDoc.token;
 
@@ -81,7 +88,11 @@ export const POST = funcHandler(async function (req: Request): Promise<any> {
     const refreshTokenData = {
       userId: user._id,
       token: rt,
-      userSnapshot: user,
+      userSnapshot: {
+        email: user.email,
+        name: user.name,
+        profilePhoto: user.profilePhoto,
+      },
     };
 
     RefreshToken.deleteOne({ token: refreshTokenDoc.token }).exec();
@@ -91,7 +102,7 @@ export const POST = funcHandler(async function (req: Request): Promise<any> {
     if (!newRt) {
       return errorRes(
         "Failed to issue new refresh token. Re-login required",
-        500
+        500,
       );
     }
   }
@@ -102,5 +113,16 @@ export const POST = funcHandler(async function (req: Request): Promise<any> {
     await setRefreshToken(rt);
   }
 
-  return successRes({ ...user, at }, "Token refreshed", 200);
+  const [cart, wishList] = await Promise.all([
+    Cart.findOne({ userId: user._id }).populate({
+      path: "productIds",
+      select: PRODUCT_POPULATE_FIELDS,
+    }),
+    WishList.findOne({ userId: user._id }).populate({
+      path: "productIds",
+      select: PRODUCT_POPULATE_FIELDS,
+    }),
+  ]);
+
+  return successRes({ user, cart, wishList, at }, "Token refreshed", 200);
 });

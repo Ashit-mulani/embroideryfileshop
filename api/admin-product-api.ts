@@ -1,7 +1,9 @@
 import { api } from "@/lib/axios";
 import { ProductFormData } from "@/types/form";
 import { ResponseData } from "@/types/route-type";
+import { isAnyImageOversized } from "@/utils/checkImageSize";
 import { AxiosError } from "axios";
+import { toast } from "sonner";
 
 // Create product
 export const adminCreateProduct = async (
@@ -121,6 +123,14 @@ export const adminUpdateProductImages = async (
     const formData = new FormData();
 
     if (Array.isArray(images)) {
+      if (isAnyImageOversized(images as File[])) {
+        toast.error(
+          "Each image must be 2MB or smaller. Please select smaller files.",
+        );
+        throw new Error(
+          "Each image must be 2MB or smaller. Please select smaller files.",
+        );
+      }
       images.forEach((file) => {
         formData.append("images", file);
       });
@@ -174,6 +184,23 @@ export const adminGetProductFile = async (
 ): Promise<ResponseData> => {
   try {
     const res = await api.get(`/api/admin/product/file/${id}`);
+    return res.data;
+  } catch (error: AxiosError | any) {
+    const errorRes = error?.response?.data as ResponseData;
+    throw new Error(errorRes?.message || "Failed to fetch product file URL");
+  }
+};
+
+// search product
+export const adminSearchProduct = async ({
+  search,
+}: {
+  search: string;
+}): Promise<ResponseData> => {
+  try {
+    const res = await api.post(`/api/admin/product/search/${search}`, {
+      search,
+    });
     return res.data;
   } catch (error: AxiosError | any) {
     const errorRes = error?.response?.data as ResponseData;

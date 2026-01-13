@@ -65,7 +65,6 @@ import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
 import { BiImageAdd } from "react-icons/bi";
 import { TextEditor } from "./TextEditor";
 import {
-  useAdminGetProductFile,
   useCreateProduct,
   useDeleteProduct,
   useDeleteProductImage,
@@ -75,6 +74,7 @@ import {
 import { toast } from "sonner";
 import { adminGetCategory } from "@/api/admin-category-api";
 import { setAdminCategories } from "@/lib/store/slice/admin/category-slice";
+import { isAnyImageOversized } from "@/utils/checkImageSize";
 
 const ProductCard = ({
   children,
@@ -148,6 +148,16 @@ const ProductCard = ({
   }, [dispatch, categories]);
 
   const onSubmit = async (data: ProductFormData) => {
+    if (forCreate) {
+      if (Array.isArray(data.images)) {
+        if (isAnyImageOversized(data.images as File[])) {
+          toast.error(
+            "Each image must be 2MB or smaller. Please select smaller files.",
+          );
+          return;
+        }
+      }
+    }
     try {
       if (data) {
         if (forCreate) {
@@ -214,7 +224,6 @@ const ProductCard = ({
             <FieldGroup>
               <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2 md:gap-x-10 lg:grid-cols-3">
                 <FieldGroup>
-                  {/* Added gap and padding to FieldGroup and Field */}
                   <div className="flex flex-col gap-5">
                     <Field className="gap-1 p-4">
                       <FieldLegend>
@@ -304,6 +313,10 @@ const ProductCard = ({
                         {forCreate
                           ? "Upload one or more images for this product."
                           : "Product images. Upload new images to replace or add to existing ones."}
+                      </FieldDescription>
+                      <FieldDescription>
+                        Please use images with a <strong> square </strong>
+                        1?haspect ratio for best appearance.
                       </FieldDescription>
                       {forCreate ? (
                         <Controller

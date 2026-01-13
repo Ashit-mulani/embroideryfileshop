@@ -34,6 +34,7 @@ export const handleDownload = async (
     a.href = link;
     a.download = fileName || "download";
     a.style.display = "none";
+    a.className = "no-loader";
 
     document.body.appendChild(a);
     a.click();

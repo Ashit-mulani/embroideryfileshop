@@ -16,6 +16,12 @@ export type AuthMode = "admin" | "user" | "guest";
 
 export type ResponseData<T = any> = SuccessResponse<T>;
 
+export type SafeData<T = any> = {
+  user?: T | null | undefined;
+  cart?: T | null | undefined;
+  wishList?: T | null | undefined;
+};
+
 export type CategoryInput = {
   name?: string;
   parentCategoryId?: string | null;
@@ -73,7 +79,49 @@ type LayoutCategoryShowcase = {
 };
 
 export type LayoutDataRes = {
-  banner: string;
+  layout: {
+    banner?: string;
+    productsIds: ProductSlice[];
+  };
   categoryShowcase: LayoutCategoryShowcase[];
-  products: ProductSlice[];
 };
+
+export type CartProduct = {
+  _id: string;
+  title: string;
+  price: number;
+  discount: number;
+  images: string[];
+  slug: string;
+};
+
+export type CartDataRes = {
+  productIds?: any[];
+};
+
+export type OrderType = {
+  _id: string;
+  userId: string;
+  productIds: string[];
+  currency: string;
+  subtotal: number;
+  discount?: number;
+  total: number;
+  paymentProvider?: "PAYPAL";
+  paypal?: {
+    orderId?: string;
+    captureId?: string;
+    payerId?: string;
+  };
+  transactionId?: string;
+  status?: "PENDING" | "SUCCESS" | "FAILED";
+  isFromCart?: boolean;
+};
+
+export interface PayPalDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  paypalOrderId?: string | null;
+  currency?: string | null;
+  order?: OrderType;
+}

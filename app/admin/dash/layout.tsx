@@ -2,7 +2,6 @@ import AppSidebar from "@/components/mod/admin/navigation/AppSidebar";
 import AppTopbar from "@/components/mod/admin/navigation/AppTopbar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AdminAuth from "@/hooks/use-adminAuth";
-import { Jsloader } from "@/hooks/use-jsLoader";
 import { Toaster } from "sonner";
 
 export default function AdminDashboardLayout({
@@ -24,7 +23,6 @@ export default function AdminDashboardLayout({
               <div className="px-4 md:px-6">{children}</div>
             </main>
           </div>
-          <Jsloader />
           <Toaster position="top-center" />
         </SidebarProvider>
       </AdminAuth>

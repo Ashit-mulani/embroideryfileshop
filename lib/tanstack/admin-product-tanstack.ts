@@ -5,6 +5,7 @@ import {
   adminUpdateProductImages,
   adminDeleteProductImages,
   adminGetProductFile,
+  adminSearchProduct,
 } from "@/api/admin-product-api";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ProductFormData } from "@/types/form";
@@ -98,5 +99,16 @@ export const useAdminGetProductFile = (id: string, enabled: boolean = true) => {
   return useQuery({
     queryKey: ["admin-product-file", id],
     queryFn: () => adminGetProductFile(id),
+  });
+};
+
+export const useAdminSearchProduct = () => {
+  return useMutation({
+    mutationFn: async ({ search }: { search: string }) => {
+      const res = await adminSearchProduct({ search });
+      if (res.success) {
+        return res.data;
+      }
+    },
   });
 };

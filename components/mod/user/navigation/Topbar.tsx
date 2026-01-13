@@ -19,6 +19,12 @@ import Link from "next/link";
 import { useGetMeSafe } from "@/lib/tanstack/auth-tanstack";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const Topbar = () => {
   const [mounted, setMounted] = useState(false);
@@ -31,6 +37,14 @@ const Topbar = () => {
 
   const { user } = useAppSelector((state) => state.user);
 
+  const { items } = useAppSelector((state) => state.cart);
+
+  const { items: wishItems } = useAppSelector((state) => state.wishList);
+
+  const safeItems = Array.isArray(items) ? items : [];
+
+  const safeWishItems = Array.isArray(wishItems) ? wishItems : [];
+
   const placeholders = [
     "Search designs for printing on clothes and more...",
     "Discover t-shirt and apparel print files",
@@ -39,9 +53,7 @@ const Topbar = () => {
     "Explore digital files for your next craft or print project",
   ];
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e.target.value);
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {};
 
   const onSubmit = (e: any) => {
     if (typeof e.preventDefault === "function") {
@@ -88,7 +100,8 @@ const Topbar = () => {
                 className={`hover:text-secondary-foreground smooth group ${getDisabledStyle}`}
               >
                 {user ? (
-                  <div
+                  <Link
+                    href={"/user/profile"}
                     className={`flex shrink-0 items-center gap-2 p-2 ${getDisabledStyle}`}
                   >
                     <span className="inline-flex">
@@ -113,7 +126,7 @@ const Topbar = () => {
                         {user?.name || "Welcome"}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 ) : (
                   <Link
                     href="/auth"
@@ -121,7 +134,6 @@ const Topbar = () => {
                     aria-disabled={isLoading ? "true" : undefined}
                     onClick={isLoading ? (e) => e.preventDefault() : undefined}
                   >
-                    {/* Remove <Button> and use a styled <span> to avoid nested button */}
                     <span
                       className={`hover:border-accent hover:bg-primary/20 smooth text-secondary-foreground border-input bg-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none ${
                         isLoading
@@ -139,32 +151,52 @@ const Topbar = () => {
             <MenuItemGroup className="mt-5">
               <MenuItemGroupTitle title="Menu" />
               <MenuItem className={`group ${getDisabledStyle}`}>
-                <Link
-                  href="/user/wishlist"
-                  className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
-                  tabIndex={isLoading ? -1 : 0}
-                >
-                  <Heart
-                    size={22}
-                    className="smooth group-hover:text-red-500"
-                  />
-                  WishList
-                </Link>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href="/user/wishlist"
+                      className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
+                      tabIndex={isLoading ? -1 : 0}
+                    >
+                      <Heart
+                        size={22}
+                        className="smooth group-hover:text-red-500"
+                      />
+                      WishList
+                      <Badge className="ring-background rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow ring-2">
+                        {safeWishItems.length > 99
+                          ? "99+"
+                          : safeWishItems.length}
+                      </Badge>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>Your wishlist</TooltipContent>
+                </Tooltip>
               </MenuItem>
               <MenuItem className={`group ${getDisabledStyle}`}>
-                <Link
-                  href="/user/cart"
-                  className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
-                  tabIndex={isLoading ? -1 : 0}
-                  aria-disabled={isLoading ? "true" : undefined}
-                  onClick={isLoading ? (e) => e.preventDefault() : undefined}
-                >
-                  <ShoppingBag
-                    size={20}
-                    className="smooth group-hover:text-teal-500"
-                  />
-                  Cart
-                </Link>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href="/user/cart"
+                      className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
+                      tabIndex={isLoading ? -1 : 0}
+                      aria-disabled={isLoading ? "true" : undefined}
+                      onClick={
+                        isLoading ? (e) => e.preventDefault() : undefined
+                      }
+                    >
+                      <ShoppingBag
+                        size={20}
+                        className="smooth group-hover:text-teal-500"
+                      />
+                      Cart
+                      <Badge className="ring-background bg-primary text-accent-foreground rounded-full px-1 text-[10px] font-bold shadow ring-2">
+                        {safeItems.length > 99 ? "99+" : safeItems.length}
+                      </Badge>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent>Your cart</TooltipContent>
+                </Tooltip>
               </MenuItem>
             </MenuItemGroup>
           </MenuContent>
@@ -181,10 +213,15 @@ const Topbar = () => {
             <Button
               variant="outline"
               size="icon"
-              className="rounded-full"
+              className="relative rounded-full"
               disabled={isLoading}
             >
               <Heart />
+              {user && safeWishItems?.length > 0 && (
+                <Badge className="ring-background absolute -top-1 -right-1 z-10 rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow ring-2">
+                  {safeWishItems.length > 99 ? "99+" : safeWishItems.length}
+                </Badge>
+              )}
             </Button>
           </Link>
           <Link
@@ -197,10 +234,15 @@ const Topbar = () => {
             <Button
               variant="outline"
               size="icon"
-              className="rounded-full"
+              className="relative rounded-full"
               disabled={isLoading}
             >
               <ShoppingBag />
+              {user && safeItems?.length > 0 && (
+                <Badge className="ring-background bg-primary text-accent-foreground absolute -top-1 -right-1 z-10 rounded-full px-1 text-[10px] font-bold shadow ring-2">
+                  {safeItems.length > 99 ? "99+" : safeItems.length}
+                </Badge>
+              )}
             </Button>
           </Link>
           <Link

@@ -22,7 +22,7 @@ const ProductList = ({ products }: { products: ProductSlice[] }) => {
 
   return (
     <div className="flex flex-col items-center gap-3 p-2 md:p-3 md:px-8">
-      {!isMobile && <Short />}
+      <div className="flex w-full justify-end">{!isMobile && <Short />}</div>
       <div className="grid cursor-pointer grid-cols-2 gap-2 pb-20 sm:grid-cols-3 md:grid-cols-2 md:gap-8 lg:grid-cols-3 xl:grid-cols-4">
         {products?.map((p) => (
           <ProductCartd key={p._id || p.slug} p={p} />
@@ -104,9 +104,9 @@ export const SearchProductList = ({
         </nav>
       )}
       <div className="grid grid-cols-2 gap-2 px-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {products?.map((p) => (
-          <ProductCartd key={p._id || p.slug} p={p} />
-        ))}
+        {products &&
+          products?.length > 0 &&
+          products?.map((p) => <ProductCartd key={p._id || p.slug} p={p} />)}
       </div>
     </div>
   );

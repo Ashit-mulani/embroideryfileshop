@@ -7,9 +7,13 @@ import { validateFields } from "@/utils/validateFields";
 import { generateAccessToken, generateRefreshToken } from "@/utils/token";
 import RefreshToken from "@/models/refreshtoken-model";
 import { setAccessToken, setRefreshToken } from "@/utils/cookies";
+import Cart from "@/models/cart-model";
+import WishList from "@/models/wishlist-model";
+
+const PRODUCT_POPULATE_FIELDS = "_id slug title price discount images isActive";
 
 export const POST = funcHandler(async function (
-  req: Request
+  req: Request,
 ): Promise<Response> {
   const { email, otpCode } = await parseBody(req);
 
@@ -18,7 +22,7 @@ export const POST = funcHandler(async function (
   await db();
 
   const user = await User.findOne({ email }).select(
-    "-devices -providers -__v -createdAt -updatedAt"
+    "-devices -providers -__v -createdAt -updatedAt",
   );
 
   if (!user) {
@@ -57,7 +61,7 @@ export const POST = funcHandler(async function (
   if (!refreshToken) {
     return errorRes(
       "There was an issue completing your login. Please try again",
-      500
+      500,
     );
   }
 
@@ -76,5 +80,16 @@ export const POST = funcHandler(async function (
 
   await user.save();
 
-  return successRes(user, "Login successful!", 200);
+  const [cart, wishList] = await Promise.all([
+    Cart.findOne({ userId: user._id }).populate({
+      path: "productIds",
+      select: PRODUCT_POPULATE_FIELDS,
+    }),
+    WishList.findOne({ userId: user._id }).populate({
+      path: "productIds",
+      select: PRODUCT_POPULATE_FIELDS,
+    }),
+  ]);
+
+  return successRes({ user, cart, wishList }, "Login successful!", 200);
 });

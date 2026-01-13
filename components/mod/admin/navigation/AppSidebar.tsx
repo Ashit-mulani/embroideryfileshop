@@ -15,7 +15,7 @@ import Logo from "@/components/mod/shared/Logo";
 import Link from "next/link";
 import { BiSolidCategory } from "react-icons/bi";
 import { usePathname } from "next/navigation";
-import { SquareChartGantt } from "lucide-react";
+import { GalleryVerticalEnd, SquareChartGantt } from "lucide-react";
 import { MdSpaceDashboard } from "react-icons/md";
 import { MdFeedback } from "react-icons/md";
 
@@ -28,6 +28,11 @@ const overview = [
 ];
 
 const menus = [
+  {
+    name: "Home Layout",
+    icon: <GalleryVerticalEnd />,
+    path: "/admin/dash/layout",
+  },
   {
     name: "Categories",
     icon: <BiSolidCategory />,

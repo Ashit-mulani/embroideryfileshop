@@ -5,7 +5,7 @@ export default function AuthLayout({
 }) {
   return (
     <>
-      <div className="p-2 pt-8 flex items-start justify-center w-full">
+      <div className="flex w-full items-start justify-center p-2 pt-12">
         {children}
       </div>
     </>

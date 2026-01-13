@@ -55,3 +55,31 @@ export type ProductSlice = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
+
+type OrderProduct = {
+  _id?: string;
+  title?: string;
+  slug?: string;
+  images?: string[];
+};
+
+export type OrderSlice = {
+  _id: string;
+  userId: string;
+  productIds: OrderProduct[];
+  currency: string;
+  subtotal: number;
+  discount?: number;
+  total: number;
+  paymentProvider?: "PAYPAL";
+  paypal?: {
+    orderId?: string;
+    captureId?: string;
+    payerId?: string;
+  };
+  transactionId?: string;
+  status?: "PENDING" | "SUCCESS" | "FAILED";
+  isFromCart?: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};

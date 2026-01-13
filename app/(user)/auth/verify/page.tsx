@@ -14,6 +14,8 @@ import { useEmailVerify } from "@/lib/tanstack/auth-tanstack";
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/lib/providers/redux-provider";
 import { useAdminAuthVerify } from "@/lib/tanstack/admin-auth-tanstack";
+import { useRef, useEffect } from "react";
+import { Loader } from "@/components/other/Loader";
 
 type SignUpFormValues = {
   otp: string;
@@ -22,8 +24,11 @@ type SignUpFormValues = {
 const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
   const {
     control,
-    handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
+    trigger,
+    getValues,
   } = useForm<SignUpFormValues>();
 
   const router = useRouter();
@@ -34,21 +39,37 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
 
   const { user } = useAppSelector((state) => state.user);
 
-  const verify = async (data: SignUpFormValues) => {
-    const success = await mutateAsync({
-      otpCode: data.otp,
-      email: user?.email as string,
-    });
-    if (success) {
-      forAdmin ? router.push("/admin/dash") : router.push("/");
+  const requested = useRef(false);
+
+  useEffect(() => {
+    const otp = watch("otp");
+    if (otp && otp.length === 4 && /^\d{4}$/.test(otp) && !requested.current) {
+      requested.current = true;
+      trigger("otp").then(async (isValid) => {
+        if (isValid) {
+          const data = { otp };
+          const success = await mutateAsync({
+            otpCode: data.otp,
+            email: user?.email as string,
+          });
+          if (success) {
+            forAdmin ? router.push("/admin/dash") : router.push("/");
+          }
+        }
+        if (!isValid) {
+          requested.current = false;
+        }
+      });
+    } else if (!otp || otp.length < 4) {
+      requested.current = false;
     }
-  };
+  }, [watch("otp"), mutateAsync, router, trigger, user, forAdmin]);
 
   return (
-    <div className="flex flex-col gap-8 w-70">
-      <div className="flex flex-col gap-1.5 items-start">
+    <div className="flex w-60 flex-col gap-8">
+      <div className="flex flex-col items-start gap-1.5">
         <FormHeader />
-        <p className="text-xs font-medium p-0.5 text-zinc-700">
+        <p className="p-0.5 text-xs font-medium text-zinc-700">
           Enter the 4-digit code we just sent to{" "}
           {user?.email ? (
             <span className="font-semibold">{user?.email}</span>
@@ -60,10 +81,10 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
         </p>
       </div>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1.5 items-start">
+        <div className="flex flex-col items-start gap-1.5">
           <form
-            className="flex items-center justify-between w-full gap-3"
-            onSubmit={handleSubmit(verify)}
+            className="flex w-full items-center justify-between gap-3"
+            onSubmit={(e) => e.preventDefault()}
           >
             <Controller
               name="otp"
@@ -79,10 +100,13 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
                 <InputOTP
                   maxLength={4}
                   pattern={REGEXP_ONLY_DIGITS}
-                  value={field.value}
-                  onChange={field.onChange}
+                  value={field.value || ""}
+                  onChange={(val) => {
+                    field.onChange(val);
+                  }}
+                  disabled={isPending}
                 >
-                  <InputOTPGroup className="gap-1">
+                  <InputOTPGroup className="gap-4">
                     <InputOTPSlot
                       className="rounded-md border p-5.5"
                       index={0}
@@ -103,28 +127,28 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
                 </InputOTP>
               )}
             />
-            <SendBtn isLoading={isPending} type="submit" />
           </form>
-          <span className="text-xs font-medium text-zinc-500 ml-0.5">
+          <span className="ml-0.5 text-xs font-medium text-zinc-500">
             One-time password
           </span>
           {errors.otp && (
-            <span className="text-xs flex items-center justify-center font-medium text-red-500">
+            <span className="flex items-center justify-center text-xs font-medium text-red-500">
               {errors.otp?.message}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 justify-end font-medium">
+        <div className="flex items-center justify-end gap-1.5 font-medium">
           <span className="text-xs text-zinc-500">Didn't receive a code ?</span>
           <Link
+            aria-disabled={isPending}
             href={forAdmin ? "/admin/auth" : "/auth"}
-            className="text-xs hover:underline text-blue-600 cursor-pointer"
+            className="cursor-pointer text-xs text-blue-600 hover:underline"
           >
-            Retry
+            {isPending ? <Loader /> : "Retry"}
           </Link>
         </div>
         {isError && (
-          <span className="text-[13px] flex items-center justify-center font-medium text-red-500">
+          <span className="flex items-center justify-center text-[13px] font-medium text-red-500">
             {error?.message}
           </span>
         )}

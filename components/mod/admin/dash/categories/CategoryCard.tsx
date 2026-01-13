@@ -50,6 +50,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { isAnyImageOversized } from "@/utils/checkImageSize";
+import { toast } from "sonner";
 
 const CategoryCard = ({
   children,
@@ -78,10 +80,8 @@ const CategoryCard = ({
     register,
     handleSubmit,
     setValue,
-    watch,
     trigger,
     formState: { errors },
-    getValues,
     control,
     reset,
   } = useForm<CategoryFormData>({
@@ -122,6 +122,14 @@ const CategoryCard = ({
   } = useDeleteCategory();
 
   const onSubmit = async (data: CategoryFormData) => {
+    if (data.image) {
+      if (isAnyImageOversized([data.image] as File[])) {
+        toast.error(
+          "Each image must be 2MB or smaller. Please select smaller files.",
+        );
+        return;
+      }
+    }
     if (forCreate) {
       const success = await mutateAsync({ id: "", data });
       if (success) {
@@ -564,7 +572,7 @@ const CategoryCard = ({
                     </Button>
 
                     <Button disabled={isPending} type="submit">
-                      {isPending && <Loader />}{" "}
+                      {isPending && <Loader />}
                       {forCreate ? "Create Category" : "Update Category"}
                     </Button>
                   </div>
