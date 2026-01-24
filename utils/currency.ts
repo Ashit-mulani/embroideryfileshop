@@ -40,3 +40,43 @@ export function validateCurrency(currency: unknown): AllowedCurrency {
 
   return upper as AllowedCurrency;
 }
+
+export async function getExchangeRate(
+  from: string,
+  to: string,
+): Promise<number> {
+  try {
+    if (from === to) return 1;
+
+    // This API supports USD as base
+    if (from !== "USD") {
+      throw new Error("Only USD base currency is supported");
+    }
+
+    const res = await fetch(
+      "https://open.er-api.com/v6/latest/USD",
+      { cache: "no-store" }
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch exchange rates");
+    }
+
+    const data = await res.json();
+
+    if (data?.result !== "success") {
+      throw new Error("Exchange API error");
+    }
+
+    const rate = data?.rates?.[to];
+
+    if (typeof rate !== "number") {
+      throw new Error(`Currency ${to} not supported`);
+    }
+
+    return rate;
+  } catch (error: any) {
+    // you can customize this error handling as needed
+    throw new Error(error?.message || "Unknown error occurred in getExchangeRate");
+  }
+}

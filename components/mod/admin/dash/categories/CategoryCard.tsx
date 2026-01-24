@@ -332,7 +332,7 @@ const CategoryCard = ({
                                 <SelectValue
                                   placeholder={
                                     !forCreate &&
-                                    category?.parentCategoryId?._id
+                                      category?.parentCategoryId?._id
                                       ? `Current: ${category?.parentCategoryId.name}`
                                       : "None"
                                   }
@@ -409,7 +409,7 @@ const CategoryCard = ({
                             forCreate
                               ? "Order (e.g. 1)"
                               : category?.sortOrder !== undefined &&
-                                  category?.sortOrder !== null
+                                category?.sortOrder !== null
                                 ? String(category?.sortOrder)
                                 : "Order (e.g. 1)"
                           }
@@ -419,7 +419,7 @@ const CategoryCard = ({
                           className="p-2"
                         />
                       </Field>
-                      <Field className="flex flex-col gap-2 p-2">
+                      {/* <Field className="flex flex-col gap-2 p-2">
                         <FieldLabel htmlFor="category-discount">
                           Discount (%)
                         </FieldLabel>
@@ -453,7 +453,7 @@ const CategoryCard = ({
                             {errors.discount.message}
                           </span>
                         )}
-                      </Field>
+                      </Field> */}
                     </div>
                   </FieldGroup>
                   <FieldGroup>
@@ -473,7 +473,7 @@ const CategoryCard = ({
                             forCreate
                               ? "Meta title for SEO..."
                               : category?.seo?.title &&
-                                  category.seo.title.trim() !== ""
+                                category.seo.title.trim() !== ""
                                 ? category.seo.title
                                 : "Meta title for SEO..."
                           }
@@ -497,7 +497,7 @@ const CategoryCard = ({
                             forCreate
                               ? "Meta description for SEO..."
                               : category?.seo?.description &&
-                                  category.seo.description.trim() !== ""
+                                category.seo.description.trim() !== ""
                                 ? category.seo.description
                                 : "Meta description for SEO..."
                           }

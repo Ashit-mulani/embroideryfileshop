@@ -55,6 +55,18 @@ export const useGetAdmin = () => {
   });
 };
 
+
+export const useAdminSendOtpForEmailChaneg = () => {
+  return useMutation({
+    mutationFn: async (data: { email: string }) => {
+      const res: ResponseData = await adminAuth(data);
+      if (res) {
+        return res.success;
+      }
+    },
+  });
+};
+
 export const useChangeAdminEmail = () => {
   const dispatch = useAppDispatch();
   return useMutation({

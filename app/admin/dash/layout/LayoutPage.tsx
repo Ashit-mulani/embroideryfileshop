@@ -22,7 +22,7 @@ const LayoutPage = ({ data }: { data: LayoutDataRes }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="bg-background sticky top-13 z-10 flex flex-col justify-between py-2 pb-4">
+      <div className="bg-background sticky top-13 z-20 flex flex-col justify-between py-2 pb-4">
         <div className="flex w-full items-center justify-between gap-2">
           <Header title="Layout" icon={<GalleryVerticalEnd />} />
           {layout && (

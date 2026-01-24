@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import { AddtoCartTwo, BuyNow } from "@/components/mod/shared/ActionBtn";
 import Feturecard from "@/components/mod/shared/Feturecard";
 import Nodata from "@/components/mod/shared/Nodata";
 import Price from "@/components/mod/shared/Price";
 import ProductGallery from "@/components/mod/shared/ProductGallery";
-import ProductList, {
+import {
   SearchProductList,
 } from "@/components/mod/shared/ProductList";
 import Ratings from "@/components/mod/shared/Ratings";
@@ -18,6 +20,49 @@ import {
 import { serverFetch } from "@/lib/server-fetch";
 import { ProductDataRes } from "@/types/route-type";
 import { CreditCard, Home, ShieldCheck, ShoppingBag } from "lucide-react";
+
+const getProductData = cache(async (slug: string) => {
+  return serverFetch(`/api/product/${slug}`, {
+    auth: "guest",
+    next: { revalidate: 60 },
+  }) as Promise<{ data: ProductDataRes }>;
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const { data } = await getProductData(slug);
+
+  if (!data?.product) {
+    return {
+      title: "Product Not Found",
+      description: "The requested product does not exist.",
+    };
+  }
+
+  const product = data.product;
+
+  const title =
+    (product as any).seo?.title || `${product.title} | Buy Online`;
+  const description =
+    (product as any).seo?.description ||
+    product.description ||
+    `Buy ${product.title} at best price online.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: product.images?.length ? product.images : [],
+    },
+  };
+}
 
 export default async function ({ params }: { params: { slug: string } }) {
   const { slug } = await params;
@@ -83,7 +128,7 @@ export default async function ({ params }: { params: { slug: string } }) {
                   {data?.product.description}
                 </h2>
                 {data?.product?.averageRating &&
-                data?.product?.averageRating > 0 ? (
+                  data?.product?.averageRating > 0 ? (
                   <Ratings rating={data?.product?.averageRating} />
                 ) : null}
               </div>

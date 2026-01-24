@@ -2,6 +2,17 @@ import Infobar from "@/components/mod/user/navigation/Infobar";
 import Topbar from "@/components/mod/user/navigation/Topbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Brand Name",
+  description: "Brand Name - Discover products, shop easily",
+  openGraph: {
+    title: "Brand Name",
+    description: "Brand Name - Discover products, shop easily",
+    type: "website",
+  },
+};
 
 export default function UserLayout({
   children,

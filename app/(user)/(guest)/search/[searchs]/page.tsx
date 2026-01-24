@@ -1,7 +1,20 @@
+import type { Metadata } from "next";
 import Nodata from "@/components/mod/shared/Nodata";
 import { SearchProductList } from "@/components/mod/shared/ProductList";
 import { serverFetch } from "@/lib/server-fetch";
 import { CategorySlice, ProductSlice } from "@/types/slice-type";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: `Search`,
+    description: `Search results"`,
+    openGraph: {
+      title: `Search"`,
+      description: `Find results matching from our products and categories.`,
+      type: "website",
+    },
+  };
+}
 
 export default async function Search({
   params,
@@ -16,21 +29,21 @@ export default async function Search({
   const queryString =
     resolvedSearchParams && Object.keys(resolvedSearchParams).length > 0
       ? "?" +
-        Object.entries(resolvedSearchParams)
-          .map(([key, value]) => {
-            if (Array.isArray(value)) {
-              return value
-                .map(
-                  (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`,
-                )
-                .join("&");
-            } else if (typeof value !== "undefined") {
-              return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-            }
-            return "";
-          })
-          .filter(Boolean)
-          .join("&")
+      Object.entries(resolvedSearchParams)
+        .map(([key, value]) => {
+          if (Array.isArray(value)) {
+            return value
+              .map(
+                (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`,
+              )
+              .join("&");
+          } else if (typeof value !== "undefined") {
+            return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+          }
+          return "";
+        })
+        .filter(Boolean)
+        .join("&")
       : "";
 
   const {

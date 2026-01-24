@@ -1,9 +1,22 @@
+import type { Metadata } from "next";
 import Nodata from "@/components/mod/shared/Nodata";
 import { serverFetch } from "@/lib/server-fetch";
 import { CartDataRes } from "@/types/route-type";
 import CartPage from "./CartPage";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Your Cart | Shop",
+    description: "View and manage products in your shopping cart.",
+    openGraph: {
+      title: "Your Cart | Shop",
+      description: "View and manage products in your shopping cart.",
+      type: "website",
+    },
+  };
+}
 
 export default async function Cart() {
   const cart: CartDataRes = await serverFetch("/api/cart", {

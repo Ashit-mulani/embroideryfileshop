@@ -75,7 +75,7 @@ export default async function page() {
                             alt={p?.title}
                           />
                         </div>
-                        <p className="line-clamp-2 text-xs leading-3.5 font-medium tracking-tight">
+                        <p className="line-clamp-2 tracking-wide text-xs leading-3.5 font-medium">
                           {p?.title}
                         </p>
                       </Link>

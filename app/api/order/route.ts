@@ -3,7 +3,7 @@ import Order from "@/models/order-model";
 import Product from "@/models/product-model";
 import { parseBody } from "@/utils/body";
 import { getAccessToken } from "@/utils/cookies";
-import { validateCurrency } from "@/utils/currency";
+import { getExchangeRate, validateCurrency } from "@/utils/currency";
 import { funcHandler } from "@/utils/funcHandler";
 import { getDiscountedPrice } from "@/utils/getPrice";
 import { errorRes, successRes } from "@/utils/response";
@@ -49,7 +49,7 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
     try {
       currency = validateCurrency(currency);
     } catch (err: any) {
-      return errorRes(`Currency ${currency} is not supported`, 400);
+      currency = "USD";
     }
   }
 
@@ -67,30 +67,57 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
     return errorRes("Some products are invalid or inactive", 400);
   }
 
-  const subtotal = products.reduce(
-    (sum, p) => sum + (typeof p?.price === "number" ? p.price : 0),
-    0,
+  const subtotalUSD = products.reduce(
+    (sum, p) => sum + (typeof p.price === "number" ? p.price : 0),
+    0
   );
 
-  const totalDiscount = products.reduce(
-    (sum, p) =>
-      sum +
-      (typeof p?.price === "number" && typeof p?.discount === "number"
-        ? p.price - getDiscountedPrice(p.price, p.discount)
-        : 0),
-    0,
+  if (subtotalUSD <= 0) {
+    return errorRes("Invalid subtotal", 400);
+  }
+
+  const discountPercent =
+    products.length === 1
+      ? products[0].discount || 0
+      : Number(
+        (
+          products.reduce(
+            (sum, p) => sum + (p.price * (p.discount || 0)) / 100,
+            0
+          ) / subtotalUSD
+        ).toFixed(4)
+      ) * 100;
+
+  const totalUSD = Number(
+    (subtotalUSD - (subtotalUSD * discountPercent) / 100).toFixed(2)
   );
 
-  const total = subtotal - totalDiscount;
+  if (totalUSD <= 0) {
+    return errorRes("Invalid total price", 400);
+  }
+
+  let exchangeRate = 1;
+  let subtotal = subtotalUSD;
+  let total = totalUSD;
+
+  if (currency !== "USD") {
+    exchangeRate = await getExchangeRate("USD", currency);
+    subtotal = Number((subtotalUSD * exchangeRate).toFixed(2));
+    total = Number((totalUSD * exchangeRate).toFixed(2));
+  }
+
+  if (total <= 0) {
+    return errorRes("Invalid converted total", 400);
+  }
 
   const order = await Order.create({
     userId,
     productIds,
     currency,
     subtotal,
-    discount: totalDiscount || 0,
+    discount: Number(discountPercent.toFixed(2)),
     total,
-    isFromCart: typeof isFromCart === "boolean" ? isFromCart : false,
+    isFromCart: Boolean(isFromCart),
   });
 
   if (!order) {
@@ -106,6 +133,7 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
     currency: order.currency,
     referenceId: order._id.toString(),
   });
+
 
   order.paypal = { orderId: paypalOrder.orderId };
 

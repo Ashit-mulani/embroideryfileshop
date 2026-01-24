@@ -1,8 +1,79 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import { serverFetch } from "@/lib/server-fetch";
 import Nodata from "@/components/mod/shared/Nodata";
 import ProductList from "@/components/mod/shared/ProductList";
 import { CategoryProductDataRes } from "@/types/route-type";
 import CategoryProductSidebar from "@/components/mod/shared/CategoryProducFilterAndShort";
+
+function buildQueryString(
+  searchParams?: { [key: string]: string | string[] | undefined }
+) {
+  if (!searchParams || Object.keys(searchParams).length === 0) return "";
+
+  return (
+    "?" +
+    Object.entries(searchParams)
+      .flatMap(([key, value]) =>
+        Array.isArray(value)
+          ? value.map(
+            (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`
+          )
+          : value
+            ? `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+            : []
+      )
+      .join("&")
+  );
+}
+
+const getCategoryData = cache(
+  async (slug: string, queryString: string) => {
+    return serverFetch(`/api/product/category/${slug}${queryString}`, {
+      auth: "guest",
+      next: { revalidate: 60 },
+    }) as Promise<{ data: CategoryProductDataRes }>;
+  }
+);
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { slug: string };
+  searchParams: { [key: string]: string | string[] | undefined };
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const resolvedSearchParams = await searchParams;
+
+  const queryString = buildQueryString(resolvedSearchParams);
+  const { data } = await getCategoryData(slug, queryString);
+  if (!data?.category) {
+    return {
+      title: "Category Not Found",
+      description: "The requested category does not exist.",
+    };
+  }
+
+  const category = data.category;
+
+  const title =
+    category.seo?.title || `${category.name} Products |  Brand Name`; //TODO: add name
+  const description =
+    category.seo?.description ||
+    `Buy ${category.name} products online at best prices.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: category.image ? [category.image] : [],
+      type: "website",
+    },
+  };
+}
 
 export default async function CategoryProduct({
   params,
@@ -15,33 +86,8 @@ export default async function CategoryProduct({
 
   const resolvedSearchParams = await searchParams;
 
-  const queryString =
-    resolvedSearchParams && Object.keys(resolvedSearchParams).length > 0
-      ? "?" +
-        Object.entries(resolvedSearchParams)
-          .map(([key, value]) => {
-            if (Array.isArray(value)) {
-              return value
-                .map(
-                  (v) => `${encodeURIComponent(key)}=${encodeURIComponent(v)}`,
-                )
-                .join("&");
-            } else if (typeof value !== "undefined") {
-              return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-            }
-            return "";
-          })
-          .filter(Boolean)
-          .join("&")
-      : "";
-
-  const { data }: { data: CategoryProductDataRes } = await serverFetch(
-    `/api/product/category/${slug}${queryString}`,
-    {
-      auth: "guest",
-      cache: "no-store",
-    },
-  );
+  const queryString = buildQueryString(resolvedSearchParams);
+  const { data } = await getCategoryData(slug, queryString);
 
   if (!data) {
     return (

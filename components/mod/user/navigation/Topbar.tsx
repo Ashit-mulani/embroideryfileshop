@@ -25,6 +25,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const Topbar = () => {
   const [mounted, setMounted] = useState(false);
@@ -53,7 +54,7 @@ const Topbar = () => {
     "Explore digital files for your next craft or print project",
   ];
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {};
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => { };
 
   const onSubmit = (e: any) => {
     if (typeof e.preventDefault === "function") {
@@ -135,11 +136,10 @@ const Topbar = () => {
                     onClick={isLoading ? (e) => e.preventDefault() : undefined}
                   >
                     <span
-                      className={`hover:border-accent hover:bg-primary/20 smooth text-secondary-foreground border-input bg-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none ${
-                        isLoading
-                          ? "pointer-events-none opacity-50 select-none"
-                          : ""
-                      }`}
+                      className={`hover:border-accent hover:bg-primary/20 smooth text-secondary-foreground border-input bg-background focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none ${isLoading
+                        ? "pointer-events-none opacity-50 select-none"
+                        : ""
+                        }`}
                       style={{ cursor: isLoading ? "not-allowed" : "pointer" }}
                     >
                       Login/Sing Up
@@ -150,16 +150,16 @@ const Topbar = () => {
             </MenuItemGroup>
             <MenuItemGroup className="mt-5">
               <MenuItemGroupTitle title="Menu" />
-              <MenuItem className={`group ${getDisabledStyle}`}>
+              <MenuItem className={`group ml-4 ${getDisabledStyle}`}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Link
                       href="/user/wishlist"
-                      className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
+                      className={`flex items-center gap-2 text-sm ${getDisabledStyle}`}
                       tabIndex={isLoading ? -1 : 0}
                     >
                       <Heart
-                        size={22}
+                        size={18}
                         className="smooth group-hover:text-red-500"
                       />
                       WishList
@@ -173,12 +173,12 @@ const Topbar = () => {
                   <TooltipContent>Your wishlist</TooltipContent>
                 </Tooltip>
               </MenuItem>
-              <MenuItem className={`group ${getDisabledStyle}`}>
+              <MenuItem className={`group ml-4 ${getDisabledStyle}`}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Link
                       href="/user/cart"
-                      className={`flex items-center gap-2 text-lg ${getDisabledStyle}`}
+                      className={`flex items-center gap-2 text-sm ${getDisabledStyle}`}
                       tabIndex={isLoading ? -1 : 0}
                       aria-disabled={isLoading ? "true" : undefined}
                       onClick={
@@ -186,7 +186,7 @@ const Topbar = () => {
                       }
                     >
                       <ShoppingBag
-                        size={20}
+                        size={16}
                         className="smooth group-hover:text-teal-500"
                       />
                       Cart
@@ -258,12 +258,15 @@ const Topbar = () => {
               className="rounded-full"
               disabled={isLoading}
             >
-              <User2 />
+              <Avatar>
+                <AvatarImage src={user?.profilePhoto} />
+                <AvatarFallback> <User2 /></AvatarFallback>
+              </Avatar>
             </Button>
             <div className="flex flex-col -space-y-0.5 text-sm font-medium">
               <span className="text-muted-foreground text-xs">hello</span>
               {user ? (
-                <span className="text-secondary-foreground w-20 text-xs">
+                <span className="text-secondary-foreground w-16 text-xs truncate">
                   {user?.name || "Welcome"}
                 </span>
               ) : (

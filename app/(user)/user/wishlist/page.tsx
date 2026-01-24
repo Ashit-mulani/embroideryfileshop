@@ -1,9 +1,22 @@
+import type { Metadata } from "next";
 import Nodata from "@/components/mod/shared/Nodata";
 import { serverFetch } from "@/lib/server-fetch";
 import { CartDataRes } from "@/types/route-type";
 import WishlistPage from "./WishListPage";
 
 export const dynamic = "force-dynamic";
+
+// --- Metadata for Wishlist page ---
+export const metadata: Metadata = {
+  title: "Your Wish List | Shop",
+  description: "View and manage products in your wish list.",
+  openGraph: {
+    title: "Your Wish List | Shop",
+    description: "View and manage products in your wish list.",
+    type: "website",
+  },
+};
+// --- End metadata ---
 
 export default async function WishList() {
   const wishList: CartDataRes = await serverFetch("/api/wishlist", {

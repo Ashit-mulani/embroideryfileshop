@@ -19,12 +19,15 @@ async function getDeviceInfoWithTimeout(
   }
 }
 
+
+
+
 export const email = async (data: { email: string }): Promise<ResponseData> => {
-  const device = await getDeviceInfoWithTimeout();
+  // const device = await getDeviceInfoWithTimeout();
   try {
     const res = await api.post("/api/auth/email", {
       ...data,
-      device: device || undefined,
+      // device: device || undefined,
     });
     return res.data;
   } catch (error: AxiosError | any) {
@@ -34,11 +37,11 @@ export const email = async (data: { email: string }): Promise<ResponseData> => {
 };
 
 export const google = async (data: { code: string }): Promise<ResponseData> => {
-  const device = await getDeviceInfoWithTimeout();
+  // const device = await getDeviceInfoWithTimeout();
   try {
     const res = await api.post("/api/auth/google", {
       ...data,
-      device: device || undefined,
+      // device: device || undefined,
     });
     return res.data;
   } catch (error: AxiosError | any) {

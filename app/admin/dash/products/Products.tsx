@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, ChangeEvent } from "react";
+import React, { useEffect, useMemo, useState, ChangeEvent, useCallback, memo, useRef } from "react";
 import Header from "@/components/mod/admin/dash/Header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -21,7 +21,6 @@ import {
   ArrowDownZA,
   Columns3,
   Download,
-  EllipsisVertical,
   Grid3x3,
   SquareChartGantt,
 } from "lucide-react";
@@ -73,7 +72,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ProductPaginationProps {
   currentPage: number;
@@ -84,7 +83,7 @@ interface ProductPaginationProps {
   pageSizeOptions?: number[];
 }
 
-const ProductPagination: React.FC<ProductPaginationProps> = ({
+const ProductPagination: React.FC<ProductPaginationProps> = memo(({
   currentPage,
   totalPages,
   onPageChange,
@@ -137,7 +136,224 @@ const ProductPagination: React.FC<ProductPaginationProps> = ({
       </div>
     </div>
   );
-};
+});
+
+ProductPagination.displayName = "ProductPagination";
+
+const ProductTableRow = memo(({
+  p,
+  idx,
+  currentPage,
+  pageSize,
+  downloadingId,
+  onDownload
+}: {
+  p: ProductSlice;
+  idx: number;
+  currentPage: number;
+  pageSize: number;
+  downloadingId: string | null;
+  onDownload: (id: string) => void;
+}) => {
+  const handleDownloadClick = useCallback(() => {
+    if (p._id) onDownload(p._id);
+  }, [p._id, onDownload]);
+
+  const calculatedPrice = useMemo(() => {
+    if (typeof p.price === "number" && typeof p.discount === "number") {
+      return `$${Math.round(p.price - (p.price * p.discount) / 100)}`;
+    }
+    return "—";
+  }, [p.price, p.discount]);
+
+  return (
+    <ProductCard product={p}>
+      <TableRow className="text-[13px] cursor-pointer">
+        <TableCell className="w-0 p-5">
+          {(currentPage - 1) * pageSize + idx + 1}
+        </TableCell>
+        <TableCell className="w-36">
+          <div className="relative flex items-center -space-x-2">
+            {p?.images?.slice(0, 5)?.map((i: string) => (
+              <Tooltip key={i}>
+                <TooltipTrigger>
+                  <Avatar className="size-7">
+                    <AvatarImage src={i} />
+                    <AvatarFallback>
+                      {i?.slice(0, 1).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <img
+                    loading="lazy"
+                    className="h-full max-h-40 w-full"
+                    src={i}
+                    alt={i?.slice(0, 10)}
+                  />
+                </TooltipContent>
+              </Tooltip>
+            ))}
+            {Array.isArray(p?.images) && p.images.length > 5 && (
+              <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+                +{p.images.length - 5}
+              </div>
+            )}
+          </div>
+        </TableCell>
+        <TableCell className="w-full max-w-40 truncate">
+          {p?.title}
+        </TableCell>
+        <TableCell className="truncate">
+          <div className="flex items-center gap-1">
+            <Avatar className="size-6">
+              <AvatarImage src={p?.categoryId?.image} />
+              <AvatarFallback>
+                {p?.categoryId?.name?.slice(0, 1).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <span>{p?.categoryId?.name}</span>
+          </div>
+        </TableCell>
+        <TableCell className="w-14">
+          <div className="flex flex-col">
+            <span className="font-medium">{calculatedPrice}</span>
+            <div className="flex gap-1 text-[10px] text-zinc-500">
+              <span>${p.price}</span>
+              <span>({p.discount}% off)</span>
+            </div>
+          </div>
+        </TableCell>
+        <TableCell className="w-4">
+          {p?.isActive ? <FcOk size={16} /> : <FcCancel size={17} />}
+        </TableCell>
+        <TableCell className="w-4">
+          <Button
+            type="button"
+            onClick={handleDownloadClick}
+            size="icon-sm"
+            variant="secondary"
+            className="opacity no-loader"
+            disabled={downloadingId === p._id}
+          >
+            {downloadingId === p._id ? <Loader /> : <Download />}
+          </Button>
+        </TableCell>
+      </TableRow>
+    </ProductCard >
+  );
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.p._id === nextProps.p._id &&
+    prevProps.downloadingId === nextProps.downloadingId &&
+    prevProps.currentPage === nextProps.currentPage &&
+    prevProps.pageSize === nextProps.pageSize
+  );
+});
+
+ProductTableRow.displayName = "ProductTableRow";
+
+const ProductGridCard = memo(({ p }: { p: ProductSlice }) => {
+  return (
+    <ProductCard product={p}>
+      <Card className="hover:bg-secondary cursor-pointer">
+        <CardHeader>
+          <CardTitle className="line-clamp-2 text-xs">
+            {p?.title}
+          </CardTitle>
+          <CardDescription className="line-clamp-3 text-[10px]">
+            {p?.description}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Carousel>
+            <CarouselContent>
+              {p?.images?.map((i) => (
+                <CarouselItem
+                  key={i}
+                  className="flex h-full w-full items-center justify-center"
+                >
+                  <CardContent>
+                    <img
+                      className="h-full max-h-40 w-full object-cover hover:object-contain"
+                      src={i}
+                      alt={i.slice(0, 10)}
+                    />
+                  </CardContent>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="ml-10" />
+            <CarouselNext className="mr-10" />
+          </Carousel>
+        </CardContent>
+      </Card>
+    </ProductCard>
+  );
+}, (prevProps, nextProps) => {
+  return prevProps.p._id === nextProps.p._id;
+});
+
+ProductGridCard.displayName = "ProductGridCard";
+
+const SkeletonTableRows = ({ rows = 10 }: { rows?: number }) => (
+  <>
+    {Array.from({ length: rows }).map((_, idx) => (
+      <TableRow key={idx} className="text-[13px] cursor-pointer">
+        <TableCell className="w-0 p-5"><Skeleton className="h-4 w-6" /></TableCell>
+        <TableCell className="w-36">
+          <div className="relative flex items-center -space-x-2">
+            {[...Array(3)].map((_, i) => (
+              <Skeleton key={i} className="size-7 rounded-full" />
+            ))}
+          </div>
+        </TableCell>
+        <TableCell className="w-full max-w-40 truncate">
+          <Skeleton className="h-4 w-28" />
+        </TableCell>
+        <TableCell className="truncate">
+          <div className="flex items-center gap-1">
+            <Skeleton className="size-6 rounded-full" />
+            <Skeleton className="h-4 w-16" />
+          </div>
+        </TableCell>
+        <TableCell className="w-14">
+          <div className="flex flex-col gap-1">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-2 w-16" />
+          </div>
+        </TableCell>
+        <TableCell className="w-4">
+          <Skeleton className="size-5 rounded-full" />
+        </TableCell>
+        <TableCell className="w-4">
+          <Skeleton className="h-6 w-6 rounded-full" />
+        </TableCell>
+      </TableRow>
+    ))}
+  </>
+);
+
+const SkeletonGrid = ({ items = 8 }: { items?: number }) => (
+  <>
+    {Array.from({ length: items }).map((_, idx) => (
+      <Card key={idx} className="hover:bg-secondary cursor-pointer flex flex-col h-full">
+        <CardHeader>
+          <Skeleton className="h-4 w-32 mb-2" />
+          <Skeleton className="h-3 w-24 mb-1" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-32 w-full rounded mb-4" />
+          <div className="flex gap-2">
+            {[...Array(2)].map((_, imgIdx) => (
+              <Skeleton key={imgIdx} className="h-6 w-8 rounded" />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    ))}
+  </>
+);
 
 interface ProductsProps {
   data: ProductSlice[];
@@ -150,7 +366,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
     if (data) {
       dispatch(setAdminProducts(data));
     }
-  }, [data, dispatch]);
+  }, []);
 
   const { adminProducts } = useAppSelector((state) => state.adminProduct);
 
@@ -159,28 +375,28 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
 
   const isBelow500 = useSize(500);
 
-  const getInitialLayout = (): number => {
+  const getInitialLayout = useCallback((): number => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("products_layout");
       if (saved !== null) return Number(saved);
     }
     return isBelow500 ? 1 : 2;
-  };
+  }, [isBelow500]);
 
   const [layout, setLayoutState] = useState<number>(getInitialLayout);
 
-  const setLayout = (val: number): void => {
+  const setLayout = useCallback((val: number): void => {
     setLayoutState(val);
     if (typeof window !== "undefined") {
       localStorage.setItem("products_layout", String(val));
     }
-  };
+  }, []);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
-  // Filtering and Searching Logic
+  // Filtering and Searching Logic - optimized with useCallback
   const filteredProducts = useMemo<ProductSlice[]>(() => {
     if (!adminProducts) return [];
 
@@ -188,42 +404,42 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
 
     // FILTER BY STATUS (active/inactive)
     if (filter === "active") {
-      filtered = filtered.filter((p) => p.isActive === true);
+      filtered = [...filtered].filter((p) => p.isActive === true);
     } else if (filter === "inactive") {
-      filtered = filtered.filter((p) => p.isActive === false);
+      filtered = [...filtered].filter((p) => p.isActive === false);
     }
 
     // FILTER BY TITLE AZ/ZA
     if (filter === "A-Z") {
-      filtered = filtered.sort((a, b) =>
+      filtered = [...filtered].sort((a, b) =>
         (a.title || "").localeCompare(b.title || ""),
       );
     } else if (filter === "Z-A") {
-      filtered = filtered.sort((a, b) =>
+      filtered = [...filtered].sort((a, b) =>
         (b.title || "").localeCompare(a.title || ""),
       );
     }
 
     // FILTER BY PRICE
     if (filter === "price-High-Low") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) => ((b.price as number) ?? 0) - ((a.price as number) ?? 0),
       );
     } else if (filter === "price-Low-High") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) => ((a.price as number) ?? 0) - ((b.price as number) ?? 0),
       );
     }
 
     // FILTER BY RATING
     if (filter === "rating-high-low") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) =>
           ((b.averageRating as number) ?? 0) -
           ((a.averageRating as number) ?? 0),
       );
     } else if (filter === "rating-low-high") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) =>
           ((a.averageRating as number) ?? 0) -
           ((b.averageRating as number) ?? 0),
@@ -232,11 +448,11 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
 
     // FILTER BY DISCOUNT
     if (filter === "discount-High-Low") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) => ((b.discount as number) ?? 0) - ((a.discount as number) ?? 0),
       );
     } else if (filter === "discount-Low-High") {
-      filtered = filtered.sort(
+      filtered = [...filtered].sort(
         (a, b) => ((a.discount as number) ?? 0) - ((b.discount as number) ?? 0),
       );
     }
@@ -244,7 +460,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
     // SEARCH - on title, description, category name, keywords, and slug (case-insensitive)
     if (search.trim() !== "") {
       const s = search.trim().toLowerCase();
-      filtered = filtered.filter((p) => {
+      filtered = [...filtered].filter((p) => {
         const title = (p.title || "").toLowerCase();
         const desc = (p.description || "").toLowerCase();
         const cat = (p.categoryId?.name || "").toLowerCase();
@@ -262,7 +478,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       });
     }
 
-    return filtered;
+    return [...filtered];
   }, [adminProducts, filter, search]);
 
   // For pagination
@@ -275,17 +491,18 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
   }, [filter, search]);
 
   // Get products for current page
-  const paginatedProducts = useMemo<ProductSlice[]>(() => {
+  const paginatedProducts = useMemo(() => {
+    if (!filteredProducts.length) return [];
     const start = (currentPage - 1) * pageSize;
-    const end = start + pageSize;
-    return filteredProducts.slice(start, end);
+    return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
+
 
   const isFilterActive: boolean = !!filter;
 
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  const download = async (productId: string): Promise<void> => {
+  const download = useCallback(async (productId: string): Promise<void> => {
     setDownloadingId(productId);
     try {
       const data = await adminGetProductFile(productId);
@@ -299,7 +516,53 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
     } finally {
       setDownloadingId(null);
     }
-  };
+  }, []);
+
+  const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value);
+  }, []);
+
+  const handleFilterChange = useCallback((newFilter: string) => {
+    setFilter(newFilter);
+  }, []);
+
+  const handleClearFilter = useCallback(() => {
+    setFilter("");
+  }, []);
+
+  // We'll use this ref to keep track of the last layout seen,
+  // so the skeleton can always match the layout after a change
+  const lastLayoutRef = useRef<number>(layout);
+  const [isPaging, setIsPaging] = useState(false);
+
+  const handlePageChange = useCallback((page: number) => {
+    setIsPaging(true);
+    requestAnimationFrame(() => {
+      setCurrentPage(page);
+      setIsPaging(false);
+    });
+  }, []);
+
+  const handlePageSizeChange = useCallback((size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  }, []);
+
+  const handleLayoutChange = useCallback((newLayout: number) => {
+    if (layout !== newLayout) {
+      // set skeleton to *the layout being changed to*
+      lastLayoutRef.current = newLayout;
+      setIsPaging(true);
+      setTimeout(() => {
+        setLayout(newLayout);
+        setIsPaging(false);
+      }, 120); // this delay can be adjusted to suit loading care
+    }
+  }, [layout, setLayout]);
+
+  // If isPaging is active, use lastLayoutRef.current,
+  // otherwise use the real layout from state.
+  const effectiveLayout = isPaging ? lastLayoutRef.current : layout;
 
   return (
     <div className="flex flex-col gap-2">
@@ -337,9 +600,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={(e: Event) => {
-                    setFilter("");
-                  }}
+                  onSelect={() => handleFilterChange("")}
                   className={
                     filter === ""
                       ? "bg-secondary text-accent-foreground"
@@ -356,7 +617,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     <Switch
                       checked={filter === "active"}
                       onCheckedChange={(checked: boolean) => {
-                        setFilter(checked ? "active" : "inactive");
+                        handleFilterChange(checked ? "active" : "inactive");
                       }}
                     />
                   </DropdownMenuLabel>
@@ -367,9 +628,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     Title
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("A-Z");
-                    }}
+                    onSelect={() => handleFilterChange("A-Z")}
                     className={
                       filter === "A-Z"
                         ? "bg-secondary text-accent-foreground"
@@ -380,9 +639,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     A-Z
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("Z-A");
-                    }}
+                    onSelect={() => handleFilterChange("Z-A")}
                     className={
                       filter === "Z-A"
                         ? "bg-secondary text-accent-foreground"
@@ -399,9 +656,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     Price
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("price-High-Low");
-                    }}
+                    onSelect={() => handleFilterChange("price-High-Low")}
                     className={
                       filter === "price-High-Low"
                         ? "bg-secondary text-accent-foreground"
@@ -412,9 +667,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     High-Low
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("price-Low-High");
-                    }}
+                    onSelect={() => handleFilterChange("price-Low-High")}
                     className={
                       filter === "price-Low-High"
                         ? "bg-secondary text-accent-foreground"
@@ -431,9 +684,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     Rating
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("rating-high-low");
-                    }}
+                    onSelect={() => handleFilterChange("rating-high-low")}
                     className={
                       filter === "rating-high-low"
                         ? "bg-secondary text-accent-foreground"
@@ -444,9 +695,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     High-low
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("rating-low-high");
-                    }}
+                    onSelect={() => handleFilterChange("rating-low-high")}
                     className={
                       filter === "rating-low-high"
                         ? "bg-secondary text-accent-foreground"
@@ -463,9 +712,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     Discount
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("discount-High-Low");
-                    }}
+                    onSelect={() => handleFilterChange("discount-High-Low")}
                     className={
                       filter === "discount-High-Low"
                         ? "bg-secondary text-accent-foreground"
@@ -476,9 +723,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                     High-Low
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={() => {
-                      setFilter("discount-Low-High");
-                    }}
+                    onSelect={() => handleFilterChange("discount-Low-High")}
                     className={
                       filter === "discount-Low-High"
                         ? "bg-secondary text-accent-foreground"
@@ -496,7 +741,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                 type="button"
                 variant="ghost"
                 className="text-xs text-zinc-700 dark:text-zinc-300"
-                onClick={() => setFilter("")}
+                onClick={handleClearFilter}
               >
                 Clear
               </Button>
@@ -508,19 +753,13 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
               placeholder="search product . . . ."
               className="px-3"
               value={search}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                setSearch(e.target.value)
-              }
+              onChange={handleSearchChange}
             />
             <ButtonGroup>
               <Button
                 type="button"
                 disabled={isBelow500}
-                onClick={() => {
-                  if (layout !== 2) {
-                    setLayout(2);
-                  }
-                }}
+                onClick={() => handleLayoutChange(2)}
                 variant={layout === 2 ? "default" : "outline"}
                 size="icon"
                 className="smooth text-sm"
@@ -529,11 +768,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
               </Button>
               <Button
                 type="button"
-                onClick={() => {
-                  if (layout !== 1) {
-                    setLayout(1);
-                  }
-                }}
+                onClick={() => handleLayoutChange(1)}
                 variant={layout === 1 ? "default" : "outline"}
                 size="icon"
                 className="smooth text-sm"
@@ -544,7 +779,34 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
           </div>
         </div>
       </div>
-      {layout === 1 ? (
+      {isPaging ? (
+        effectiveLayout === 1 ? (
+          <div className="custom-scroll w-full overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-secondary">
+                  <TableHead className="px-4 text-xs text-zinc-500">#</TableHead>
+                  <TableHead className="text-xs text-zinc-500">Images</TableHead>
+                  <TableHead className="text-xs text-zinc-500">Title</TableHead>
+                  <TableHead className="text-xs text-zinc-500">
+                    Category
+                  </TableHead>
+                  <TableHead className="text-xs text-zinc-500">Price</TableHead>
+                  <TableHead className="text-xs text-zinc-500">Active</TableHead>
+                  <TableHead className="text-xs text-zinc-500">File</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <SkeletonTableRows rows={pageSize} />
+              </TableBody>
+            </Table>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 px-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <SkeletonGrid items={pageSize <= 8 ? pageSize : 8} />
+          </div>
+        )
+      ) : layout === 1 ? (
         <div className="custom-scroll w-full overflow-auto">
           <Table>
             <TableHeader>
@@ -558,109 +820,19 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
                 <TableHead className="text-xs text-zinc-500">Price</TableHead>
                 <TableHead className="text-xs text-zinc-500">Active</TableHead>
                 <TableHead className="text-xs text-zinc-500">File</TableHead>
-                <TableHead className="text-xs text-zinc-500">Edite</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {paginatedProducts?.map((p: ProductSlice, idx: number) => (
-                <TableRow key={p._id || p?.title} className="text-[13px]">
-                  <TableCell className="w-0 p-5">
-                    {(currentPage - 1) * pageSize + idx + 1}
-                  </TableCell>
-                  <TableCell className="w-36">
-                    <div className="relative flex items-center -space-x-2">
-                      {p?.images?.slice(0, 5)?.map((i: string) => (
-                        <Tooltip key={i}>
-                          <TooltipTrigger>
-                            <Avatar className="size-7">
-                              <AvatarImage src={i} />
-                              <AvatarFallback>
-                                {i?.slice(0, 1).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <img
-                              className="h-full max-h-40 w-full"
-                              src={i}
-                              alt={i?.slice(0, 10)}
-                            />
-                          </TooltipContent>
-                        </Tooltip>
-                      ))}
-                      {Array.isArray(p?.images) && p.images.length > 5 && (
-                        <div className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-full">
-                          +{p.images.length - 5}
-                        </div>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="w-full max-w-40 truncate">
-                    {p?.title}
-                  </TableCell>
-                  <TableCell className="truncate">
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <div className="flex items-center gap-1">
-                          <Avatar className="size-6">
-                            <AvatarImage src={p?.categoryId?.image} />
-                            <AvatarFallback>
-                              {p?.categoryId?.name?.slice(0, 1).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span>{p?.categoryId?.name}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>{p?.categoryId?.name}</TooltipContent>
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell className="w-14">
-                    <div className="flex flex-col">
-                      <span className="font-medium">
-                        {typeof p.price === "number" &&
-                        typeof p.discount === "number"
-                          ? `$${Math.round(
-                              p.price - (p.price * p.discount) / 100,
-                            )}`
-                          : "—"}
-                      </span>
-                      <div className="flex gap-1 text-[10px] text-zinc-500">
-                        <span>${p.price}</span>
-                        <span>({p.discount}% off)</span>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="w-4">
-                    {p?.isActive ? <FcOk size={16} /> : <FcCancel size={17} />}
-                  </TableCell>
-                  <TableCell className="w-4">
-                    <Button
-                      type="button"
-                      onClick={() => {
-                        if (!p._id) return;
-                        download(p._id);
-                      }}
-                      size="icon-sm"
-                      variant="secondary"
-                      className="opacity no-loader"
-                      disabled={downloadingId === p._id}
-                    >
-                      {downloadingId === p._id ? <Loader /> : <Download />}
-                    </Button>
-                  </TableCell>
-                  <TableCell className="w-4">
-                    <ProductCard product={p}>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="opacity"
-                        size="icon-sm"
-                      >
-                        <EllipsisVertical />
-                      </Button>
-                    </ProductCard>
-                  </TableCell>
-                </TableRow>
+              {[...paginatedProducts]?.map((p: ProductSlice, idx: number) => (
+                <ProductTableRow
+                  key={p._id || p?.title}
+                  p={p}
+                  idx={idx}
+                  currentPage={currentPage}
+                  pageSize={pageSize}
+                  downloadingId={downloadingId}
+                  onDownload={download}
+                />
               ))}
             </TableBody>
           </Table>
@@ -668,49 +840,16 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       ) : (
         <div className="grid grid-cols-2 gap-4 px-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {paginatedProducts?.map((p: ProductSlice) => (
-            <ProductCard key={p._id || p.title} product={p}>
-              <Card className="hover:bg-secondary cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="line-clamp-2 text-xs">
-                    {p?.title}
-                  </CardTitle>
-                  <CardDescription className="line-clamp-3 text-[10px]">
-                    {p?.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Carousel>
-                    <CarouselContent>
-                      {p?.images?.map((i) => (
-                        <CarouselItem
-                          key={i}
-                          className="flex h-full w-full items-center justify-center"
-                        >
-                          <CardContent>
-                            <img
-                              className="h-full max-h-40 w-full object-cover hover:object-contain"
-                              src={i}
-                              alt={i.slice(0, 10)}
-                            />
-                          </CardContent>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="ml-10" />
-                    <CarouselNext className="mr-10" />
-                  </Carousel>
-                </CardContent>
-              </Card>
-            </ProductCard>
+            <ProductGridCard key={p._id || p.title} p={p} />
           ))}
         </div>
       )}
       <ProductPagination
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={(page: number) => setCurrentPage(page)}
+        onPageChange={handlePageChange}
         pageSize={pageSize}
-        onPageSizeChange={(size: number) => setPageSize(size)}
+        onPageSizeChange={handlePageSizeChange}
       />
     </div>
   );

@@ -62,10 +62,6 @@ const productSchema = new Schema(
       max: 5,
       default: 0,
     },
-    keywords: {
-      type: [String],
-      default: [],
-    },
     objectKey: {
       type: String,
       required: true,

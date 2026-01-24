@@ -54,6 +54,7 @@ export async function POST(req: Request) {
 
     return new Response("OK", { status: 200 });
   } catch (error: any) {
+
     return new Response("Webhook Error: " + (error?.message ?? "unknown"), {
       status: 500,
     });

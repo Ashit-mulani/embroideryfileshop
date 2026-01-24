@@ -205,20 +205,19 @@ export default function PayPalDrawer({
           <div className="flex justify-between">
             <span>Subtotal</span>
             <span>
-              {order?.currency || "USD"} ${order?.subtotal.toFixed(2)}
+              {order?.currency || "USD"} {order?.subtotal.toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between">
             <span>Discount</span>
             <span className="text-green-600">
-              - {order?.currency || "USD"} $
-              {Number(order?.discount || 0).toFixed(2)}
+              {Number(order?.discount || 0).toFixed(2)}%
             </span>
           </div>
           <div className="mt-2 flex justify-between border-t pt-2 font-semibold">
             <span>Total</span>
             <span>
-              {order?.currency || "USD"} ${order.total.toFixed(2)}
+              {order?.currency || "USD"} {order.total.toFixed(2)}
             </span>
           </div>
           <div className="mt-2 flex justify-between border-t pt-2">
@@ -245,9 +244,12 @@ export default function PayPalDrawer({
           <div
             id="paypal-wrapper"
             ref={paypalWrapperRef}
-            className="transition-opacity duration-200"
+            className="transition-opacity duration-200 w-full max-w-100   "
           >
-            <div id="paypal-button-container" className="w-100 max-w-100" />
+            <div
+              id="paypal-button-container"
+              className="w-full"
+            />
           </div>
           <div
             ref={overlayRef}

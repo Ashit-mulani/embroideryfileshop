@@ -6,7 +6,7 @@ import { setUser } from "../store/slice/user-slice";
 
 type UpdateProfileVariables = {
   name: string;
-  profilePhoto: File;
+  profilePhoto: File | "1";
 };
 
 export function useUpdateProfile() {

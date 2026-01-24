@@ -30,14 +30,26 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
   const formData = await parseFormBody(req);
 
   const name = getString(formData, "name");
-  const profilePhoto = getFile(formData, "profilePhoto");
+
+  let profilePhoto: File | undefined = undefined;
+  let isRemoveProfilePhoto = false;
+
+  const profilePhotoField = formData.get("profilePhoto");
+
+  if (profilePhotoField === "1") {
+    isRemoveProfilePhoto = true;
+  } else if (profilePhotoField instanceof File && profilePhotoField.size > 0) {
+    profilePhoto = profilePhotoField;
+  }
 
   let profilePhotoUrl: string | undefined = undefined;
+
   if (profilePhoto) {
     profilePhotoUrl = await put({ file: profilePhoto }, "profile");
   }
 
-  if (!name && !profilePhotoUrl) {
+
+  if (!name && !profilePhotoUrl && !isRemoveProfilePhoto) {
     return errorRes("No profile data provided to update", 400);
   }
 
@@ -47,7 +59,11 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
 
   if (name) updateFields.name = name;
 
-  if (profilePhotoUrl) updateFields.profilePhoto = profilePhotoUrl;
+  if (isRemoveProfilePhoto) {
+    updateFields.profilePhoto = null;
+  } else if (profilePhotoUrl) {
+    updateFields.profilePhoto = profilePhotoUrl;
+  }
 
   const user = await User.findByIdAndUpdate(
     userId,

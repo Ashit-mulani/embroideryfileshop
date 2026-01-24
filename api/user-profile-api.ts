@@ -4,7 +4,7 @@ import type { AxiosError } from "axios";
 
 export const updateProfile = async (data: {
   name: string;
-  profilePhoto: File;
+  profilePhoto: File | "1";
 }): Promise<ResponseData> => {
   try {
     const formData = new FormData();

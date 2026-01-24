@@ -142,7 +142,7 @@ const ProductCard = ({
           if (data.success) {
             dispatch(setAdminCategories(data.data));
           }
-        } catch (e) {}
+        } catch (e) { }
       })();
     }
   }, [dispatch, categories]);
@@ -249,20 +249,20 @@ const ProductCard = ({
                           "title",
                           forCreate
                             ? {
-                                required: "Title is required",
-                                minLength: {
-                                  value: 2,
-                                  message:
-                                    "Title must be at least 2 characters",
-                                },
-                              }
-                            : {
-                                maxLength: {
-                                  value: 250,
-                                  message:
-                                    "Title must be less than 250 characters",
-                                },
+                              required: "Title is required",
+                              minLength: {
+                                value: 2,
+                                message:
+                                  "Title must be at least 2 characters",
                               },
+                            }
+                            : {
+                              maxLength: {
+                                value: 250,
+                                message:
+                                  "Title must be less than 250 characters",
+                              },
+                            },
                         )}
                       />
                       {errors.title && (
@@ -291,13 +291,13 @@ const ProductCard = ({
                           "description",
                           forCreate
                             ? {
-                                required: "Description is required",
-                                minLength: {
-                                  value: 5,
-                                  message:
-                                    "Description must be at least 5 characters",
-                                },
-                              }
+                              required: "Description is required",
+                              minLength: {
+                                value: 5,
+                                message:
+                                  "Description must be at least 5 characters",
+                              },
+                            }
                             : {},
                         )}
                       />
@@ -548,11 +548,11 @@ const ProductCard = ({
                         rules={
                           forCreate
                             ? {
-                                required: "Category is required",
-                                validate: (value) =>
-                                  (forCreate && value && value !== "none") ||
-                                  "Category is required",
-                              }
+                              required: "Category is required",
+                              validate: (value) =>
+                                (forCreate && value && value !== "none") ||
+                                "Category is required",
+                            }
                             : {}
                         }
                         render={({ field }) => (
@@ -647,9 +647,9 @@ const ProductCard = ({
                           "price",
                           forCreate
                             ? {
-                                required: "Price is required",
-                                valueAsNumber: true,
-                              }
+                              required: "Price is required",
+                              valueAsNumber: true,
+                            }
                             : {},
                         )}
                         min={0}
@@ -720,16 +720,16 @@ const ProductCard = ({
                         rules={
                           forCreate
                             ? {
-                                required: "Product file is required",
-                                validate: {
-                                  filePresent: (
-                                    file: File | null | undefined,
-                                  ) =>
-                                    file instanceof File && file.size > 0
-                                      ? true
-                                      : "Product file is required",
-                                },
-                              }
+                              required: "Product file is required",
+                              validate: {
+                                filePresent: (
+                                  file: File | null | undefined,
+                                ) =>
+                                  file instanceof File && file.size > 0
+                                    ? true
+                                    : "Product file is required",
+                              },
+                            }
                             : undefined
                         }
                         render={({ field }) => (
@@ -748,38 +748,6 @@ const ProductCard = ({
                       {errors.file && (
                         <span className="text-xs text-red-500">
                           {errors.file.message}
-                        </span>
-                      )}
-                    </Field>
-                    <Field className="gap-2 p-4">
-                      <FieldLabel htmlFor="product-keywords">
-                        SEO Keywords
-                      </FieldLabel>
-                      <FieldDescription>
-                        Here you can add keywords (comma separated) for this
-                        product to improve its search engine optimization and
-                        help customers find it more easily.
-                      </FieldDescription>
-                      <Input
-                        id="product-keywords"
-                        type="text"
-                        placeholder="e.g. download, pdf, resource, ebook"
-                        className="p-2"
-                        {...register("keywords", {
-                          validate: (val) =>
-                            (forCreate && !val) ||
-                            typeof val === "string" ||
-                            Array.isArray(val)
-                              ? true
-                              : "Invalid keywords format",
-                        })}
-                      />
-                      <span className="text-xs text-zinc-500">
-                        Example: digital, art, modern, vintage
-                      </span>
-                      {errors.keywords && (
-                        <span className="text-xs text-red-500">
-                          {errors.keywords.message}
                         </span>
                       )}
                     </Field>

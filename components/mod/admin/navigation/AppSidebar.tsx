@@ -15,9 +15,10 @@ import Logo from "@/components/mod/shared/Logo";
 import Link from "next/link";
 import { BiSolidCategory } from "react-icons/bi";
 import { usePathname } from "next/navigation";
-import { GalleryVerticalEnd, SquareChartGantt } from "lucide-react";
+import { GalleryVerticalEnd, Package, SquareChartGantt, UsersRound } from "lucide-react";
 import { MdSpaceDashboard } from "react-icons/md";
 import { MdFeedback } from "react-icons/md";
+
 
 const overview = [
   {
@@ -42,6 +43,16 @@ const menus = [
     name: "Products",
     icon: <SquareChartGantt />,
     path: "/admin/dash/products",
+  },
+  {
+    name: "Orders",
+    icon: <Package />,
+    path: "/admin/dash/orders",
+  },
+  {
+    name: "Users",
+    icon: <UsersRound />,
+    path: "/admin/dash/users",
   },
 ];
 
@@ -89,17 +100,6 @@ export default function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t">
-        <SidebarMenuItem>
-          <Link href="/admin/dash/feedbacks" className="w-full">
-            <SidebarMenuButton
-              className={`${pathname === "/admin/dash/feedbacks" ? "bg-zinc-100 text-black hover:bg-zinc-100 hover:text-black" : "text-muted-foreground"} `}
-            >
-              <MdFeedback /> Feedbacks
-            </SidebarMenuButton>
-          </Link>
-        </SidebarMenuItem>
-      </SidebarFooter>
     </Sidebar>
   );
 }

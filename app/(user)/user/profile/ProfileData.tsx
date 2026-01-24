@@ -14,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAppSelector } from "@/lib/providers/redux-provider";
-import { UserRoundPen } from "lucide-react";
+import { Image, Trash, Trash2, UserRoundPen, X } from "lucide-react";
 import CInput from "@/components/ui/CInput";
 import { useUpdateProfile } from "@/lib/tanstack/user-profile-tanstack";
 import { Loader } from "@/components/other/Loader";
@@ -30,25 +30,15 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-/**
- * The core fix:
- * We need to make sure that after a successful update,
- * the Avatar displays the NEW profile photo immediately,
- * even before a reload or redux triggers a re-render.
- * We'll do this by tracking an explicit localProfilePhoto that
- * prefers the preview (for temp upload), or, after save, the updated
- * photo in user, or - as a fallback - the previous profilePhoto.
- * We update this in sync with user.profilePhoto via useEffect.
- */
-
 const ProfileData = () => {
   const { user } = useAppSelector((state) => state.user);
 
   const [editName, setEditName] = useState("");
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [selectedImage, setSelectedImage] = useState<File | null | "1">(null);
   const [preview, setPreview] = useState<string>("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false)
 
   const [localProfilePhoto, setLocalProfilePhoto] = useState<string>("");
 
@@ -72,6 +62,7 @@ const ProfileData = () => {
   };
 
   useEffect(() => {
+    setIsImageModalOpen(false)
     if (!isDialogOpen) {
       setPreview(user?.profilePhoto || "");
     }
@@ -109,7 +100,7 @@ const ProfileData = () => {
     if (!isDirty) return;
     const res = await mutateAsync({
       name: editName,
-      profilePhoto: selectedImage as File,
+      profilePhoto: selectedImage as File || "1",
     });
     if (res) {
       setIsDialogOpen(false);
@@ -163,25 +154,107 @@ const ProfileData = () => {
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-2">
-                <CInput
-                  label="Profile Photo"
-                  type="file"
-                  accept="image/*"
-                  profile={true}
-                  onChange={handleFileChange}
-                  file={preview}
-                  ref={fileInputRef}
-                />
-                {selectedImage && (
-                  <Button
-                    onClick={handleCancelImage}
-                    variant="secondary"
-                    type="button"
-                    className="max-w-[max-content] text-red-500"
-                  >
-                    Cancel
-                  </Button>
-                )}
+                <div className="flex items-end gap-2">
+                  {!user.profilePhoto ? <CInput
+                    label="Profile Photo"
+                    profile={true}
+                    file={preview}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    ref={fileInputRef}
+                  /> :
+                    <div>
+                      <CInput
+                        label="Profile Photo"
+                        profile={true}
+                        file={preview}
+                        onClick={() => setIsImageModalOpen(true)}
+                        style={{ cursor: 'pointer' }}
+                      />
+                      {isImageModalOpen && (
+                        <div
+                          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                          onClick={() => setIsImageModalOpen(false)}
+                        >
+                          <div
+                            className="relative bg-transparent"
+                            onClick={e => e.stopPropagation()}
+                          >
+                            <img
+                              src={preview}
+                              alt="Profile Preview"
+                              className="max-w-full max-h-[80vh] rounded shadow-lg"
+                            />
+                            <Button
+                              onClick={() => setIsImageModalOpen(false)}
+                              className="absolute top-2 right-2 bg-white/80 hover:bg-white  rounded-full shadow"
+                              aria-label="Close"
+                            >
+                              <X />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  }
+                  <div className="flex items-center gap-2">
+                    {selectedImage && selectedImage !== "1" && (
+                      <Button
+                        onClick={handleCancelImage}
+                        variant="secondary"
+                        type="button"
+                        className="max-w-[max-content] text-red-500"
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                    {user.profilePhoto && <div className="flex flex-col gap-2 items-end">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            onClick={() => setSelectedImage("1")}
+                            variant="secondary"
+                            type="button"
+                            className="max-w-[max-content] text-red-500"
+                          >
+                            <Trash2 />  remove
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader className="flex flex-col items-start justify-start">
+                            <AlertDialogTitle>Confirm Remove Photo</AlertDialogTitle>
+                            <AlertDialogDescription className="text-start">
+                              Are you sure you want to Remove Profile Photo?
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <div className="flex w-full items-center justify-end gap-2">
+                              <AlertDialogCancel onClick={() => setSelectedImage(null)}>Cancel</AlertDialogCancel>
+                              <Button onClick={handleSave} variant="destructive" disabled={isPending}>{isPending && <Loader />} Remove</Button>
+                            </div>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                      <Button
+                        variant="secondary"
+                        className="text-blue-500"
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <Image /> Change
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          ref={fileInputRef}
+                          hidden
+                        />
+                      </Button>
+                    </div>
+                    }
+                  </div>
+                </div>
               </div>
               <CInput
                 onChange={(e) => {

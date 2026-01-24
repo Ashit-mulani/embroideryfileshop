@@ -1,11 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSize } from "@/hooks/useSize";
 import { Package, User } from "lucide-react";
-import { useEffect, useState } from "react";
 import OrderData from "./OrderData";
 import ProfileData from "./ProfileData";
+
+function useDynamicProfileTitle(hash: string) {
+  useEffect(() => {
+    let title = "Profile";
+    if (hash === "order") {
+      title = "Profile | Order";
+    }
+    document.title = title;
+  }, [hash]);
+}
 
 function useHashValue() {
   const getHash = () =>
@@ -29,9 +39,10 @@ function useHashValue() {
 
 const ProfilePage = () => {
   const isMobile = useSize(700);
-
   const [hash, setHash] = useHashValue();
   const showOrder = hash === "order";
+
+  useDynamicProfileTitle(hash);
 
   return (
     <div className="flex items-start">

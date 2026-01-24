@@ -2,7 +2,16 @@ import AppSidebar from "@/components/mod/admin/navigation/AppSidebar";
 import AppTopbar from "@/components/mod/admin/navigation/AppTopbar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AdminAuth from "@/hooks/use-adminAuth";
+import type { Metadata } from "next";
 import { Toaster } from "sonner";
+
+export const metadata: Metadata = {
+  title: "Brand Name",
+  openGraph: {
+    title: "Brand Name",
+    type: "website",
+  },
+};
 
 export default function AdminDashboardLayout({
   children,

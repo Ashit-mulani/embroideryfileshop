@@ -1,13 +1,39 @@
 import { api } from "@/lib/axios";
 import { ResponseData } from "@/types/route-type";
+import { ALLOWED_CURRENCIES } from "@/utils/currency";
+import { getCurrencyByIp } from "@/utils/device";
 import type { AxiosError } from "axios";
 
-const currency = "USD";
+async function getCurrencyTimeout(
+  timeoutMs = 5000,
+): Promise<any | undefined> {
+  try {
+    return await Promise.race([
+      getCurrencyByIp(),
+      new Promise<undefined>((resolve) =>
+        setTimeout(() => resolve(undefined), timeoutMs),
+      ),
+    ]);
+  } catch {
+    return undefined;
+  }
+}
 
 export const createOrder = async (
   productIds: string[],
   isFromCart?: boolean,
 ): Promise<ResponseData> => {
+  const ipCurrency = await getCurrencyTimeout()
+
+  let currency = "USD";
+
+  if (ipCurrency && typeof ipCurrency === "string") {
+    const upperCurrency: any = ipCurrency.toUpperCase();
+    if (ALLOWED_CURRENCIES.includes(upperCurrency)) {
+      currency = upperCurrency;
+    }
+  }
+
   try {
     const reqBody: any = {
       productIds,

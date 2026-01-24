@@ -7,6 +7,8 @@ import adminLayoutSlice from "./slice/admin/layout-slice";
 import cartReducer from "./slice/user/cart-slice";
 import wishListReducer from "./slice/user/wishList-slice";
 import orderSlice from "./slice/user/order-slice";
+import adminUsersSlice from "./slice/admin/user-slice";
+import adminOrdersSlice from "./slice/admin/order-slice";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +20,8 @@ export const store = configureStore({
     cart: cartReducer,
     wishList: wishListReducer,
     order: orderSlice,
+    adminUsers: adminUsersSlice,
+    adminOrders: adminOrdersSlice,
   },
 });
 

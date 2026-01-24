@@ -24,7 +24,7 @@ import {
   ArrowDownZA,
   Columns3,
   Grid3x3,
-  Table,
+  Table as T,
 } from "lucide-react";
 import Header from "@/components/mod/admin/dash/Header";
 import { IoMdAdd } from "react-icons/io";
@@ -36,6 +36,15 @@ import { TbSortDescendingNumbers } from "react-icons/tb";
 import { MdOutlineArrowOutward } from "react-icons/md";
 import { FiArrowDownLeft } from "react-icons/fi";
 import Nodata from "@/components/mod/shared/Nodata";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
+import { FcCancel, FcOk } from "react-icons/fc";
 
 export default function Categories({ data }: { data: CategorySlice[] | any }) {
   const dispatch = useAppDispatch();
@@ -58,7 +67,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
       const saved = localStorage.getItem("categories_layout");
       if (saved !== null) return Number(saved);
     }
-    return isBelow500 ? 2 : 3;
+    return isBelow500 ? 2 : 1;
   };
 
   const [layout, setLayoutState] = useState(getInitialLayout);
@@ -118,6 +127,102 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
 
   const isFilterActive = !!filter;
 
+
+  function CategoriesTable({ data }: { data: CategorySlice[] }) {
+    return (
+      <Table className="w-full min-w-full text-left">
+        <TableHeader>
+          <TableRow className="border-b bg-muted text-xs capitalize ">
+            <TableHead className="p-2 font-medium text-muted-foreground">Image</TableHead>
+            <TableHead className="p-2 font-medium text-muted-foreground">Name</TableHead>
+            <TableHead className="p-2 font-medium text-muted-foreground">Parent</TableHead>
+            <TableHead className="p-2 font-medium text-muted-foreground">Sort Order</TableHead>
+            <TableHead className="p-2 font-medium text-muted-foreground">Active</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((c) => (
+            <CategoryCard
+              key={c?._id || c?.slug}
+              category={c}
+              categories={categories}
+            >
+              <TableRow className="border-b transition-colors hover:bg-accent cursor-pointer">
+                <TableCell className="p-2">
+                  <Avatar className="rounded bg-transparent">
+                    <AvatarImage className="object-cover h-8 w-8" src={c?.image} />
+                    <AvatarFallback className="rounded bg-transparent">
+                      <BiSolidCategory />
+                    </AvatarFallback>
+                  </Avatar>
+                </TableCell>
+                <TableCell className="p-2 font-medium text-sm">
+                  {c?.name || "Untitled"}
+                </TableCell>
+                <TableCell className="p-2 text-xs">
+                  {c?.parentCategoryId?.name || "-"}
+                </TableCell>
+                <TableCell className="p-2 text-xs">{c?.sortOrder ?? "-"}</TableCell>
+                <TableCell className="p-2 text-xs">
+                  {c?.isActive
+                    ? <FcOk />
+                    : <FcCancel />
+                  }
+                </TableCell>
+              </TableRow>
+            </CategoryCard>
+          ))}
+        </TableBody>
+      </Table>
+    );
+  }
+
+  // Card/grid view for layouts 2 and 3
+  function CategoriesGrid({
+    data,
+    layout,
+    isBelow500,
+  }: {
+    data: CategorySlice[];
+    layout: number;
+    isBelow500: boolean;
+  }) {
+    let gridCols;
+    if (isBelow500) {
+      gridCols = "grid-cols-2";
+    } else if (layout === 2) {
+      gridCols = "grid-cols-2";
+    } else {
+      gridCols = "grid-cols-3";
+    }
+
+    return (
+      <div className={`grid ${gridCols} gap-3 overflow-hidden`}>
+        {data.map((c) => (
+          <CategoryCard
+            key={c?._id || c?.slug}
+            category={c}
+            categories={categories}
+          >
+            <div className="smooth bg-secondary hover:bg-muted flex cursor-pointer items-center justify-between rounded-xl border p-3">
+              <div className="line-clamp-1 flex items-center gap-2 truncate">
+                <Avatar className="rounded bg-transparent">
+                  <AvatarImage className="object-cover" src={c?.image} />
+                  <AvatarFallback className="rounded bg-transparent">
+                    <BiSolidCategory />
+                  </AvatarFallback>
+                </Avatar>
+                <span className="text-sm font-medium">
+                  {c?.name || "untitled category"}
+                </span>
+              </div>
+            </div>
+          </CategoryCard>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="bg-background sticky top-13 z-10 flex h-28 flex-col justify-between py-2 pb-4">
@@ -151,9 +256,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={(e) => {
-                    setFilter("");
-                  }}
+                  onSelect={() => setFilter("")}
                   className={
                     filter === ""
                       ? "bg-secondary text-accent-foreground"
@@ -169,9 +272,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     Alphabet
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("A-Z");
-                    }}
+                    onSelect={() => setFilter("A-Z")}
                     className={
                       filter === "A-Z"
                         ? "bg-secondary text-accent-foreground"
@@ -182,9 +283,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     A-Z
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("Z-A");
-                    }}
+                    onSelect={() => setFilter("Z-A")}
                     className={
                       filter === "Z-A"
                         ? "bg-secondary text-accent-foreground"
@@ -201,9 +300,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     Ascending order
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("ascending");
-                    }}
+                    onSelect={() => setFilter("ascending")}
                     className={
                       filter === "ascending"
                         ? "bg-secondary text-accent-foreground"
@@ -214,9 +311,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     Ascending
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("descending");
-                    }}
+                    onSelect={() => setFilter("descending")}
                     className={
                       filter === "descending"
                         ? "bg-secondary text-accent-foreground"
@@ -230,12 +325,10 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs text-neutral-500">
-                    Descount
+                    Discount
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("High-Low");
-                    }}
+                    onSelect={() => setFilter("High-Low")}
                     className={
                       filter === "High-Low"
                         ? "bg-secondary text-accent-foreground"
@@ -246,9 +339,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                     High-Low
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onSelect={(e) => {
-                      setFilter("Low-High");
-                    }}
+                    onSelect={() => setFilter("Low-High")}
                     className={
                       filter === "Low-High"
                         ? "bg-secondary text-accent-foreground"
@@ -303,7 +394,7 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
                 size="icon"
                 className="smooth text-sm"
               >
-                <Table />
+                <T />
               </Button>
               <Button
                 onClick={() => {
@@ -323,41 +414,11 @@ export default function Categories({ data }: { data: CategorySlice[] | any }) {
       </div>
       {filteredCategories && filteredCategories.length > 0 ? (
         <div className="w-full flex-1 pb-2">
-          <div
-            className={`grid ${
-              isBelow500
-                ? layout === 1
-                  ? "grid-cols-1"
-                  : "grid-cols-2"
-                : layout === 1
-                  ? "grid-cols-1"
-                  : layout === 2
-                    ? "grid-cols-2"
-                    : "grid-cols-3"
-            } gap-3 overflow-hidden`}
-          >
-            {filteredCategories.map((c) => (
-              <CategoryCard
-                categories={categories}
-                category={c}
-                key={c?._id || c?.slug}
-              >
-                <div className="smooth bg-secondary hover:bg-muted flex cursor-pointer items-center justify-between rounded-xl border p-3">
-                  <div className="line-clamp-1 flex items-center gap-2 truncate">
-                    <Avatar className="rounded bg-transparent">
-                      <AvatarImage className="object-cover" src={c?.image} />
-                      <AvatarFallback className="rounded bg-transparent">
-                        <BiSolidCategory />
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm font-medium">
-                      {c?.name || "untitled category"}
-                    </span>
-                  </div>
-                </div>
-              </CategoryCard>
-            ))}
-          </div>
+          {layout === 1 ? (
+            <CategoriesTable data={filteredCategories} />
+          ) : (
+            <CategoriesGrid data={filteredCategories} layout={layout} isBelow500={isBelow500} />
+          )}
         </div>
       ) : (
         <Nodata title="No category found.">
