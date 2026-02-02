@@ -114,9 +114,10 @@ const Topbar = () => {
                         asChild
                         disabled={isLoading}
                       >
-                        <span>
-                          <User2 />
-                        </span>
+                        <Avatar>
+                          <AvatarImage src={user?.profilePhoto} />
+                          <AvatarFallback> <User2 /></AvatarFallback>
+                        </Avatar>
                       </Button>
                     </span>
                     <div className="flex flex-col -space-y-0.5 text-start text-sm font-medium">

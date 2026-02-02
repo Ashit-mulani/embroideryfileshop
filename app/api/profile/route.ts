@@ -10,6 +10,7 @@ import { getFile, getString } from "@/types/form";
 
 export const POST = funcHandler(async (req: Request): Promise<Response> => {
   const token = await getAccessToken();
+
   if (!token) {
     return errorRes("Unauthorized: No access token", 401);
   }

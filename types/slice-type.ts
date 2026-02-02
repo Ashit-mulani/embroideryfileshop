@@ -34,7 +34,7 @@ export type CategorySlice = {
 };
 
 export type ProductSlice = {
-  _id?: string;
+  _id: string;
   title?: string;
   slug?: string;
   description?: string;
@@ -78,7 +78,7 @@ export type OrderSlice = {
     payerId?: string;
   };
   transactionId?: string;
-  status?: "PENDING" | "SUCCESS" | "FAILED";
+  status: "PENDING" | "SUCCESS" | "FAILED" | "CREATED";
   isFromCart?: boolean;
   createdAt?: Date | string;
   updatedAt?: Date | string;

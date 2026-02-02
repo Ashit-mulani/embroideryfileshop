@@ -16,9 +16,19 @@ const orderSlice = createSlice({
     setOrders(state, action: PayloadAction<OrderSlice[]>) {
       state.items = action.payload;
     },
+    updateOrderStatus(
+      state,
+      action: PayloadAction<{ orderId: string; status: "PENDING" | "SUCCESS" | "FAILED" | undefined }>
+    ) {
+      const { orderId, status } = action.payload;
+      const order = state.items.find((order) => order._id === orderId);
+      if (order && order.status) {
+        order.status = status;
+      }
+    },
   },
 });
 
-export const { setOrders } = orderSlice.actions;
+export const { setOrders, updateOrderStatus } = orderSlice.actions;
 
 export default orderSlice.reducer;

@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Framer } from "lucide-react";
+import { name, shortName } from "@/utils/const";
 import Link from "next/link";
 
 const Logo = ({ className }: { className?: string }) => {
@@ -12,8 +12,8 @@ const Logo = ({ className }: { className?: string }) => {
         className,
       )}
     >
-      <Framer size={22} />
-      Motion
+      <img src="/logo.png" alt=" Embroidery File Shop Esp" className="size-12 shrink-0" />
+      {name}
     </div>
   );
 };
@@ -26,8 +26,9 @@ export const ManiLogo = () => {
       href="/"
       className="SSN flex items-center gap-1 text-2xl font-semibold text-neutral-800"
     >
-      <Framer size={30} className="text-primary shrink-0" />
-      <span className="hidden shrink-0 lg:inline">Motion</span>
+      <img src="/logo.png" alt="Embroidery File Shop Esp" className="size-12 shrink-0" />
+      <span className="hidden shrink-0 xl:inline">{name}</span>
+      <span className="hidden shrink-0 md:inline xl:hidden">{shortName}</span>
     </Link>
   );
 };

@@ -13,6 +13,7 @@ import {
   addAdminProduct,
   deleteAdminProduct,
   updateAdminProduct,
+  updateAdminProductImages,
 } from "@/lib/store/slice/admin/product-slice";
 import { useAppDispatch } from "../providers/redux-provider";
 
@@ -75,7 +76,7 @@ export const useUpdateProductImages = () => {
     }) => {
       const res = await adminUpdateProductImages(id, images, indexes);
       if (res.success) {
-        dispatch(updateAdminProduct({ id, data: res.data }));
+        dispatch(updateAdminProductImages({ id, images: res.data.images, updatedAt: res.data.updatedAt }));
       }
       return res.success;
     },
@@ -88,7 +89,7 @@ export const useDeleteProductImage = () => {
     mutationFn: async ({ id, indexes }: { id: string; indexes: number[] }) => {
       const res = await adminDeleteProductImages(id, indexes);
       if (res.success) {
-        dispatch(updateAdminProduct({ id, data: res.data }));
+        dispatch(updateAdminProductImages({ id, images: res.data.images, updatedAt: res.data.updatedAt }));
       }
       return res.success;
     },

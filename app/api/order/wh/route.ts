@@ -1,5 +1,7 @@
 import Order from "@/models/order-model";
 import Cart from "@/models/cart-model";
+import { sendPurchaseSuccessInfo } from "@/lib/services/sendEmail";
+import User from "@/models/user-model";
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +18,11 @@ export async function POST(req: Request) {
 
     const order = await Order.findOne({
       "paypal.orderId": paypalOrderId,
+    }).populate({
+      path: "productIds",
+      select: "title slug"
     });
+
 
     if (!order) {
       return new Response("Order not found", { status: 404 });
@@ -37,7 +43,12 @@ export async function POST(req: Request) {
       order.transactionId = event.resource.id;
       await order.save();
 
-      //TODO: send email
+      const user = await User.findById(order.userId)
+
+      if (user) {
+        await sendPurchaseSuccessInfo(user.email, user.name, order)
+      }
+
     }
 
     if (event.event_type === "PAYMENT.CAPTURE.DENIED") {
@@ -48,8 +59,6 @@ export async function POST(req: Request) {
       order.status = "FAILED";
       order.transactionId = event.resource.id;
       await order.save();
-
-      //TODO: send email
     }
 
     return new Response("OK", { status: 200 });

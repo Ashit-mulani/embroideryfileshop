@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
-import { useGetOrders } from "@/lib/tanstack/order-tanstack";
+import { useGetOrders, useRecheckOrderStatus } from "@/lib/tanstack/order-tanstack";
 import { Loader } from "@/components/other/Loader";
 import { Copy, CheckCheck, Download } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,6 +19,8 @@ import { handleDownload } from "@/utils/handleDownload";
 import { toast } from "sonner";
 import { setOrders } from "@/lib/store/slice/user/order-slice";
 import { Badge } from "@/components/tiptap-ui-primitive/badge";
+import ReviewModel from "@/components/mod/shared/ReviewModel";
+import { PaypalOrderSheet } from "@/components/mod/shared/PaypalOrderSheet";
 
 const OrderData = () => {
   const { items } = useAppSelector((state) => state.order);
@@ -62,16 +64,41 @@ const OrderData = () => {
   const years =
     currentYear >= startYear
       ? Array.from(
-          { length: currentYear - startYear + 1 },
-          (_, i) => currentYear - i,
-        )
+        { length: currentYear - startYear + 1 },
+        (_, i) => currentYear - i,
+      )
       : [startYear];
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (!mounted || isLoading || loading) {
+  const [recheckId, setRecheckId] = useState('')
+
+  const { mutateAsync, isPending, isError, error } = useRecheckOrderStatus();
+
+  const [paypalSheetOpen, setPaypalSheetOpen] = useState(false);
+
+  const [paypalOrderData, setPaypalOrderData] = useState<any>(null);
+
+  const recheck = async (orderId: string) => {
+    try {
+      const data = await mutateAsync(orderId);
+      const paypalOrderData = data?.paypalOrder;
+      if (paypalOrderData) {
+        setPaypalOrderData(paypalOrderData);
+        setPaypalSheetOpen(true);
+      }
+    } catch (err: any) {
+      isError && toast.error(error?.message || "Failed to recheck order status")
+    }
+  };
+
+  if (!mounted) {
+    return null
+  }
+
+  if (isLoading || loading) {
     return (
       <div className="flex justify-center py-20">
         <Loader size={25} />
@@ -108,6 +135,11 @@ const OrderData = () => {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
+      <PaypalOrderSheet
+        open={paypalSheetOpen}
+        onOpenChange={setPaypalSheetOpen}
+        paypalOrder={paypalOrderData}
+      />
       <div className="flex w-full items-center justify-between">
         <h1 className="text-xl font-semibold">Your Orders</h1>
         <Select
@@ -197,21 +229,42 @@ const OrderData = () => {
                     Total Amount:
                     <span className="text-blue-400"> {o?.total}</span>
                   </div>
-                  <Badge
-                    style={{
-                      backgroundColor:
-                        o?.status == "SUCCESS"
-                          ? "#16a34a"
-                          : o?.status == "PENDING"
-                            ? "#f59e42"
-                            : o?.status == "FAILED"
-                              ? "#dc2626"
-                              : "#a3a3a3",
-                      color: "#fff",
-                    }}
-                  >
-                    {o?.status}
-                  </Badge>
+                  <div className="flex gap-2 items-center justify-end w-full">
+                    {o.status !== 'SUCCESS' && (
+                      <button
+                        className="cursor-pointer px-1 items-center flex gap-1 rounded-md underline hover:text-blue-500"
+                        onClick={async () => {
+                          setRecheckId(o._id)
+                          await recheck(o._id).finally(() => {
+                            setRecheckId('')
+                          })
+                        }}
+                      >
+                        {recheckId == o._id && isPending ? (
+                          <>
+                            <Loader />
+                          </>
+                        ) : (
+                          "Recheck"
+                        )}
+                      </button>
+                    )}
+                    <Badge
+                      style={{
+                        backgroundColor:
+                          o?.status == "SUCCESS"
+                            ? "#16a34a"
+                            : o?.status == "PENDING"
+                              ? "#f59e42"
+                              : o?.status == "FAILED"
+                                ? "#dc2626"
+                                : "#a3a3a3",
+                        color: "#fff",
+                      }}
+                    >
+                      {o?.status}
+                    </Badge>
+                  </div>
                 </div>
               </div>
               <div className="flex flex-col p-2">
@@ -230,13 +283,16 @@ const OrderData = () => {
                           alt={p?.slug || p?.title}
                           className="h-10 min-h-10 w-10 min-w-10 rounded-md border object-cover"
                         />
-                        <Link
-                          href={`/product/${p?.slug}`}
-                          target="_blank"
-                          className="line-clamp-2 cursor-pointer text-sm hover:text-blue-500 hover:underline"
-                        >
-                          {p?.title}
-                        </Link>
+                        <div>
+                          <Link
+                            href={`/product/${p?.slug}`}
+                            target="_blank"
+                            className="line-clamp-2 cursor-pointer text-sm hover:text-blue-500 hover:underline"
+                          >
+                            {p?.title}
+                          </Link>
+                          <ReviewModel productId={p?._id || ''} />
+                        </div>
                       </div>
                       <Button
                         onClick={() => {

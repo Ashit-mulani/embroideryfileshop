@@ -73,6 +73,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDebouncedCallback } from "@/hooks/use-debounced";
 
 interface ProductPaginationProps {
   currentPage: number;
@@ -219,7 +220,7 @@ const ProductTableRow = memo(({
           <div className="flex flex-col">
             <span className="font-medium">{calculatedPrice}</span>
             <div className="flex gap-1 text-[10px] text-zinc-500">
-              <span>${p.price}</span>
+              <span className="text-blue-500 font-medium">${p.price}</span>
               <span>({p.discount}% off)</span>
             </div>
           </div>
@@ -245,6 +246,7 @@ const ProductTableRow = memo(({
 }, (prevProps, nextProps) => {
   return (
     prevProps.p._id === nextProps.p._id &&
+    prevProps.p.images === nextProps.p.images &&
     prevProps.downloadingId === nextProps.downloadingId &&
     prevProps.currentPage === nextProps.currentPage &&
     prevProps.pageSize === nextProps.pageSize
@@ -290,8 +292,6 @@ const ProductGridCard = memo(({ p }: { p: ProductSlice }) => {
       </Card>
     </ProductCard>
   );
-}, (prevProps, nextProps) => {
-  return prevProps.p._id === nextProps.p._id;
 });
 
 ProductGridCard.displayName = "ProductGridCard";
@@ -334,7 +334,7 @@ const SkeletonTableRows = ({ rows = 10 }: { rows?: number }) => (
   </>
 );
 
-const SkeletonGrid = ({ items = 8 }: { items?: number }) => (
+const SkeletonGrid = ({ items = 10 }: { items?: number }) => (
   <>
     {Array.from({ length: items }).map((_, idx) => (
       <Card key={idx} className="hover:bg-secondary cursor-pointer flex flex-col h-full">
@@ -371,6 +371,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
   const { adminProducts } = useAppSelector((state) => state.adminProduct);
 
   const [filter, setFilter] = useState<string>("");
+
   const [search, setSearch] = useState<string>("");
 
   const isBelow500 = useSize(500);
@@ -392,17 +393,60 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
     }
   }, []);
 
-  // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
+
   const [pageSize, setPageSize] = useState<number>(10);
 
-  // Filtering and Searching Logic - optimized with useCallback
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  const [isPaging, setIsPaging] = useState(false);
+
+  const debouncedSetSearch = useDebouncedCallback((value: string) => {
+    setDebouncedSearch(value);
+  }, 300);
+
+  useEffect(() => {
+    debouncedSetSearch(search);
+  }, [search, debouncedSetSearch]);
+
   const filteredProducts = useMemo<ProductSlice[]>(() => {
     if (!adminProducts) return [];
 
     let filtered: ProductSlice[] = [...adminProducts];
 
-    // FILTER BY STATUS (active/inactive)
+    if (debouncedSearch.trim() !== "") {
+      const s = debouncedSearch.trim().toLowerCase();
+      filtered = [...filtered].filter((p) => {
+        const title = (p.title || "").toLowerCase();
+        const cat = (p.categoryId?.name || "").toLowerCase();
+        const slug = (p.slug || "").toLowerCase();
+        const keywords = Array.isArray(p.keywords)
+          ? p.keywords.map((k) => String(k).toLowerCase()).join(" ")
+          : "";
+
+        let matches =
+          title.includes(s) ||
+          cat.includes(s) ||
+          keywords.includes(s) ||
+          slug.includes(s);
+
+        const searchNumber = parseFloat(s.replace(/[^0-9.]/g, ""));
+        if (!isNaN(searchNumber)) {
+          const price = typeof p.price === "number" ? p.price : parseFloat(p.price ?? "");
+          const discount = typeof p.discount === "number" ? p.discount : parseFloat(p.discount ?? "");
+          const isPriceNear = !isNaN(price) && Math.abs(price - searchNumber) <= 50;
+          const isDiscountMatch = !isNaN(discount) && discount === searchNumber;
+          matches = matches || isPriceNear || isDiscountMatch;
+        } else {
+          const priceStr = p.price !== undefined && p.price !== null ? String(p.price).toLowerCase() : "";
+          const discountStr = p.discount !== undefined && p.discount !== null ? String(p.discount).toLowerCase() : "";
+          matches = matches || priceStr.includes(s) || discountStr.startsWith(s);
+        }
+
+        return matches;
+      });
+    }
+
     if (filter === "active") {
       filtered = [...filtered].filter((p) => p.isActive === true);
     } else if (filter === "inactive") {
@@ -420,7 +464,6 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       );
     }
 
-    // FILTER BY PRICE
     if (filter === "price-High-Low") {
       filtered = [...filtered].sort(
         (a, b) => ((b.price as number) ?? 0) - ((a.price as number) ?? 0),
@@ -431,7 +474,6 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       );
     }
 
-    // FILTER BY RATING
     if (filter === "rating-high-low") {
       filtered = [...filtered].sort(
         (a, b) =>
@@ -446,7 +488,6 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       );
     }
 
-    // FILTER BY DISCOUNT
     if (filter === "discount-High-Low") {
       filtered = [...filtered].sort(
         (a, b) => ((b.discount as number) ?? 0) - ((a.discount as number) ?? 0),
@@ -457,46 +498,22 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
       );
     }
 
-    // SEARCH - on title, description, category name, keywords, and slug (case-insensitive)
-    if (search.trim() !== "") {
-      const s = search.trim().toLowerCase();
-      filtered = [...filtered].filter((p) => {
-        const title = (p.title || "").toLowerCase();
-        const desc = (p.description || "").toLowerCase();
-        const cat = (p.categoryId?.name || "").toLowerCase();
-        const slug = (p.slug || "").toLowerCase();
-        const keywords = Array.isArray(p.keywords)
-          ? p.keywords.map((k) => String(k).toLowerCase()).join(" ")
-          : "";
-        return (
-          title.includes(s) ||
-          desc.includes(s) ||
-          cat.includes(s) ||
-          keywords.includes(s) ||
-          slug.includes(s)
-        );
-      });
-    }
 
     return [...filtered];
-  }, [adminProducts, filter, search]);
+  }, [adminProducts, filter, debouncedSearch]);
 
-  // For pagination
   const totalProducts: number = filteredProducts.length;
   const totalPages: number = Math.ceil(totalProducts / pageSize);
 
-  // Whenever filter or search changes, reset to page 1
   useEffect(() => {
     setCurrentPage(1);
   }, [filter, search]);
 
-  // Get products for current page
   const paginatedProducts = useMemo(() => {
     if (!filteredProducts.length) return [];
     const start = (currentPage - 1) * pageSize;
     return filteredProducts.slice(start, start + pageSize);
   }, [filteredProducts, currentPage, pageSize]);
-
 
   const isFilterActive: boolean = !!filter;
 
@@ -530,10 +547,9 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
     setFilter("");
   }, []);
 
-  // We'll use this ref to keep track of the last layout seen,
-  // so the skeleton can always match the layout after a change
   const lastLayoutRef = useRef<number>(layout);
-  const [isPaging, setIsPaging] = useState(false);
+
+
 
   const handlePageChange = useCallback((page: number) => {
     setIsPaging(true);
@@ -550,18 +566,15 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
 
   const handleLayoutChange = useCallback((newLayout: number) => {
     if (layout !== newLayout) {
-      // set skeleton to *the layout being changed to*
       lastLayoutRef.current = newLayout;
       setIsPaging(true);
       setTimeout(() => {
         setLayout(newLayout);
         setIsPaging(false);
-      }, 120); // this delay can be adjusted to suit loading care
+      }, 120);
     }
   }, [layout, setLayout]);
 
-  // If isPaging is active, use lastLayoutRef.current,
-  // otherwise use the real layout from state.
   const effectiveLayout = isPaging ? lastLayoutRef.current : layout;
 
   return (
@@ -750,7 +763,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
           <div className="flex items-center gap-3">
             <Input
               type="text"
-              placeholder="search product . . . ."
+              placeholder="search with title/price/disc....."
               className="px-3"
               value={search}
               onChange={handleSearchChange}
@@ -803,7 +816,7 @@ const Products: React.FC<ProductsProps> = ({ data }) => {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 px-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <SkeletonGrid items={pageSize <= 8 ? pageSize : 8} />
+            <SkeletonGrid />
           </div>
         )
       ) : layout === 1 ? (

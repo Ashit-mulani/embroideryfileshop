@@ -24,7 +24,12 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { FcOk, FcClock, FcHighPriority } from "react-icons/fc";
-import { Info, Package, } from "lucide-react";
+import { Info, Package, RotateCcw, } from "lucide-react";
+import { toast } from "sonner";
+import { PaypalOrderSheet } from "@/components/mod/shared/PaypalOrderSheet";
+import { Loader } from "@/components/other/Loader";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAdminRecheckOrderStatus } from "@/lib/tanstack/admin-order-tanstack";
 
 interface OrderPaginationProps {
     currentPage: number;
@@ -112,13 +117,20 @@ const Orderpage = ({ data }: { data: OrderSlice[] }) => {
 
     const { orders } = useAppSelector(state => state.adminOrders);
 
-    // Search/filter/pagination state
     const [search, setSearch] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(10);
 
-    // Filtering & Searching
+
+    const [recheckId, setRecheckId] = useState('')
+
+    const { mutateAsync, isPending, isError, error } = useAdminRecheckOrderStatus();
+
+    const [paypalSheetOpen, setPaypalSheetOpen] = useState(false);
+
+    const [paypalOrderData, setPaypalOrderData] = useState<any>(null);
+
     const filteredOrders = useMemo<OrderSlice[]>(() => {
         if (!orders) return [];
         let filtered = [...orders];
@@ -127,7 +139,6 @@ const Orderpage = ({ data }: { data: OrderSlice[] }) => {
             filtered = filtered.filter(o => o.status === statusFilter);
         }
 
-        // Search by orderId/reference, userId, or currency
         if (search.trim() !== "") {
             const s = search.trim().toLowerCase();
             filtered = filtered.filter((o) => {
@@ -142,25 +153,41 @@ const Orderpage = ({ data }: { data: OrderSlice[] }) => {
         return filtered;
     }, [orders, statusFilter, search]);
 
-    // Pagination
     const totalOrders = filteredOrders.length;
     const totalPages = Math.ceil(totalOrders / pageSize);
 
-    // Whenever filter or search changes, reset to page 1
     useEffect(() => {
         setCurrentPage(1);
     }, [statusFilter, search]);
 
-    // Get orders for current page
     const paginatedOrders = useMemo<OrderSlice[]>(() => {
         const start = (currentPage - 1) * pageSize;
         const end = start + pageSize;
         return filteredOrders.slice(start, end);
     }, [filteredOrders, currentPage, pageSize]);
 
+
+    const recheck = async (orderId: string) => {
+        try {
+            const data = await mutateAsync(orderId);
+            const paypalOrderData = data?.paypalOrder;
+            if (paypalOrderData) {
+                setPaypalOrderData(paypalOrderData);
+                setPaypalSheetOpen(true);
+            }
+        } catch (err: any) {
+            isError ? toast.error(error?.message || "Failed to recheck order status") : toast.error('Failed to recheck order status')
+        }
+    };
+
     return (
         <div className="flex flex-col gap-2">
-            <div className="bg-background sticky top-13 z-10 flex h-24 flex-col justify-between py-2 pb-4">
+            <PaypalOrderSheet
+                open={paypalSheetOpen}
+                onOpenChange={setPaypalSheetOpen}
+                paypalOrder={paypalOrderData}
+            />
+            <div className="bg-background sticky top-13 z-10 flex flex-col justify-between py-2 pb-4">
                 <div className="flex w-full items-center justify-between gap-2">
                     <Header title="Orders" icon={<Package />} />
                     <div className="flex items-center gap-2">
@@ -219,7 +246,31 @@ const Orderpage = ({ data }: { data: OrderSlice[] }) => {
                                     {typeof order.total === "number" ? `${order.total}-${order.currency.toLocaleLowerCase()}` : "-"}
                                 </TableCell>
                                 <TableCell>{order.currency}</TableCell>
-                                <TableCell>
+                                <TableCell className="flex gap-1 items-center">
+                                    <Tooltip>
+                                        <TooltipTrigger>
+                                            <button
+                                                className="cursor-pointer px-1 items-center flex gap-1 text-muted-foreground rounded-md underline hover:text-blue-500"
+                                                onClick={async () => {
+                                                    setRecheckId(order._id)
+                                                    await recheck(order._id).finally(() => {
+                                                        setRecheckId('')
+                                                    })
+                                                }}
+                                            >
+                                                {recheckId == order._id && isPending ? (
+                                                    <>
+                                                        <Loader />
+                                                    </>
+                                                ) : (
+                                                    <RotateCcw size={16} />
+                                                )}
+                                            </button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            Recheck payment status
+                                        </TooltipContent>
+                                    </Tooltip>
                                     {statusColor(order.status)}
                                 </TableCell>
                                 <TableCell>

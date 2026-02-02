@@ -11,7 +11,7 @@ import { useForm, Controller } from "react-hook-form";
 import FormHeader from "@/components/other/FormHeader";
 import Link from "next/link";
 import { useEmailVerify } from "@/lib/tanstack/auth-tanstack";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAppSelector } from "@/lib/providers/redux-provider";
 import { useAdminAuthVerify } from "@/lib/tanstack/admin-auth-tanstack";
 import { useRef, useEffect } from "react";
@@ -24,11 +24,9 @@ type SignUpFormValues = {
 const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
   const {
     control,
-    setValue,
     watch,
     formState: { errors },
     trigger,
-    getValues,
   } = useForm<SignUpFormValues>();
 
   const router = useRouter();
@@ -40,6 +38,10 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
   const { user } = useAppSelector((state) => state.user);
 
   const requested = useRef(false);
+
+  const searchParams = useSearchParams();
+
+  const redirect = searchParams.get("redirect");
 
   useEffect(() => {
     const otp = watch("otp");
@@ -53,7 +55,12 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
             email: user?.email as string,
           });
           if (success) {
-            forAdmin ? router.push("/admin/dash") : router.push("/");
+            if (forAdmin) {
+              router.push("/admin/dash");
+            } else {
+
+              router.replace(redirect || "/");
+            }
           }
         }
         if (!isValid) {
@@ -141,7 +148,13 @@ const Verify = ({ forAdmin = false }: { forAdmin?: boolean }) => {
           <span className="text-xs text-zinc-500">Didn't receive a code ?</span>
           <Link
             aria-disabled={isPending}
-            href={forAdmin ? "/admin/auth" : "/auth"}
+            href={
+              forAdmin
+                ? "/admin/auth"
+                : redirect
+                  ? `/auth?redirect=${redirect}`
+                  : "/auth"
+            }
             className="cursor-pointer text-xs text-blue-600 hover:underline"
           >
             {isPending ? <Loader /> : "Retry"}

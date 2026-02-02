@@ -114,7 +114,7 @@ export type OrderType = {
     payerId?: string;
   };
   transactionId?: string;
-  status?: "PENDING" | "SUCCESS" | "FAILED";
+  status: "PENDING" | "SUCCESS" | "FAILED";
   isFromCart?: boolean;
 };
 
@@ -124,4 +124,31 @@ export interface PayPalDrawerProps {
   paypalOrderId?: string | null;
   currency?: string | null;
   order?: OrderType;
+}
+
+
+export type PaypalOrderType = {
+  amount: {
+    currency_code: string;
+    value: string;
+  };
+  captureId: string;
+  captureStatus: string;
+  createTime: string;
+  orderId: string;
+  payer: {
+    name: string;
+    email: string;
+    payerId: string;
+    country: string;
+  };
+  paypalOrderId: string;
+  purchaseReferenceId: string;
+  status: string;
+  updateTime: string;
+};
+
+export type RecheckOrderStatusResponseData = {
+  order: OrderType,
+  paypalOrder: PaypalOrderType
 }

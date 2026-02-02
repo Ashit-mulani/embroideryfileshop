@@ -1,5 +1,5 @@
 import { api } from "@/lib/axios";
-import { ResponseData } from "@/types/route-type";
+import { RecheckOrderStatusResponseData, ResponseData } from "@/types/route-type";
 import { ALLOWED_CURRENCIES } from "@/utils/currency";
 import { getCurrencyByIp } from "@/utils/device";
 import type { AxiosError } from "axios";
@@ -102,3 +102,28 @@ export const getFile = async (
     throw new Error(errorRes.message || "failed to get product file");
   }
 };
+
+export const addReview = async (productId: string, data: { rating: number, review: string }): Promise<ResponseData> => {
+  try {
+    const res = await api.post(
+      `/api/product/rating/${productId}`,
+      data
+    );
+    return res.data;
+  } catch (error: AxiosError | any) {
+    const errorRes = error?.response?.data as ResponseData;
+    throw new Error(errorRes.message || "failed to post review");
+  }
+}
+
+export const paymentStatusRecheck = async (orderId: string): Promise<ResponseData<RecheckOrderStatusResponseData>> => {
+  try {
+    const res = await api.get(
+      `/api/order/recheck/${orderId}`,
+    );
+    return res.data;
+  } catch (error: AxiosError | any) {
+    const errorRes = error?.response?.data as ResponseData;
+    throw new Error(errorRes.message || "failed to recheck payment status, try later");
+  }
+}

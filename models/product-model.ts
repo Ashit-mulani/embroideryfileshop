@@ -62,6 +62,10 @@ const productSchema = new Schema(
       max: 5,
       default: 0,
     },
+    totalRating: {
+      type: Number,
+      default: 0,
+    },
     objectKey: {
       type: String,
       required: true,

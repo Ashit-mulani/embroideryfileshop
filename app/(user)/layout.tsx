@@ -3,6 +3,7 @@ import Topbar from "@/components/mod/user/navigation/Topbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
+import Footer from "@/components/mod/user/footer";
 
 export const metadata: Metadata = {
   title: "Brand Name",
@@ -37,6 +38,9 @@ export default function UserLayout({
             <div className="flex w-full justify-center">
               <div className="w-full max-w-[1400px] px-2 md:px-3">
                 {children}
+                <div className="m-10">
+                  <Footer />
+                </div>
               </div>
             </div>
           </main>

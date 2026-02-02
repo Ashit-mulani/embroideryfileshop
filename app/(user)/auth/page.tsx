@@ -8,7 +8,7 @@ import FormHeader from "@/components/other/FormHeader";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEmailAuth } from "@/lib/tanstack/auth-tanstack";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type SignUpFormValues = {
   email: string;
@@ -21,14 +21,22 @@ const SignUp = () => {
     formState: { errors },
   } = useForm<SignUpFormValues>();
 
+  const searchParams = useSearchParams();
+
   const router = useRouter();
+
+  const redirect = searchParams.get("redirect");
 
   const { mutateAsync, isPending, isError, error } = useEmailAuth();
 
   const singUpWithEmail = async (data: SignUpFormValues) => {
     const success = await mutateAsync(data);
     if (success) {
-      router.push("/auth/verify");
+      if (redirect) {
+        router.push(`/auth/verify?redirect=${redirect}`);
+      } else {
+        router.push(`/auth/verify`)
+      }
     }
   };
 

@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/providers/redux-provider";
 import { setAdminLayout } from "@/lib/store/slice/admin/layout-slice";
 import { LayoutDataRes } from "@/types/route-type";
 import { GalleryVerticalEnd, Pencil } from "lucide-react";
+import Link from "next/link";
 import { useEffect } from "react";
 
 const LayoutPage = ({ data }: { data: LayoutDataRes }) => {
@@ -72,7 +73,8 @@ const LayoutPage = ({ data }: { data: LayoutDataRes }) => {
                     </div>
                     <div className="grid grid-cols-2 sm:gap-2">
                       {showcase?.products.slice(0, 4).map((p) => (
-                        <div
+                        <Link
+                          href={`/product/${p.slug}`}
                           key={p?._id || p?.slug}
                           className="flex cursor-pointer flex-col gap-2 rounded-lg border border-neutral-500/0 p-2 hover:border-neutral-500/10 hover:shadow-xl"
                         >
@@ -86,7 +88,7 @@ const LayoutPage = ({ data }: { data: LayoutDataRes }) => {
                           <p className="line-clamp-2 text-xs leading-3.5 font-medium tracking-tight">
                             {p?.title}
                           </p>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   </div>

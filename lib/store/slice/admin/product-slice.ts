@@ -24,9 +24,24 @@ const adminProductSlice = createSlice({
       action: PayloadAction<{ id: string; data: ProductSlice }>,
     ) {
       const { id, data } = action.payload;
+
       const index = state.adminProducts.findIndex((p) => p._id === id);
       if (index !== -1) {
         state.adminProducts[index] = data;
+      }
+    },
+    updateAdminProductImages(
+      state,
+      action: PayloadAction<{ id: string; images: string[]; updatedAt?: string }>
+    ) {
+      const { id, images, updatedAt } = action.payload;
+      const index = state.adminProducts.findIndex(p => p._id === id);
+      if (index !== -1) {
+        state.adminProducts[index] = {
+          ...state.adminProducts[index],
+          images: [...images],
+          updatedAt,
+        };
       }
     },
     deleteAdminProduct(state, action: PayloadAction<{ id: string }>) {
@@ -46,6 +61,7 @@ export const {
   setAdminProducts,
   addAdminProduct,
   updateAdminProduct,
+  updateAdminProductImages,
   deleteAdminProduct,
   clearAdminProducts,
 } = adminProductSlice.actions;

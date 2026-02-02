@@ -9,12 +9,14 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { useGoogleAuth } from "@/lib/tanstack/auth-tanstack";
 import { SocialBtn } from "@/components/other/SocialBtn";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const GoogleLoginBtn = () => {
   const { mutateAsync, isPending, isError, error } = useGoogleAuth();
 
   const [googleError, setGoogleError] = useState("");
+
+  const searchParams = useSearchParams();
 
   const router = useRouter();
 
@@ -23,7 +25,8 @@ const GoogleLoginBtn = () => {
       const success = await mutateAsync({ code: result.code });
 
       if (success) {
-        router.push("/");
+        const redirect = searchParams.get("redirect");
+        router.replace(redirect || "/");
       }
     }
   };

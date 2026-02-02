@@ -1,8 +1,8 @@
-import { createOrder, getOrders } from "@/api/user-order-api";
+import { createOrder, getOrders, paymentStatusRecheck, } from "@/api/user-order-api";
 import { PayPalDrawerProps } from "@/types/route-type";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAppDispatch } from "../providers/redux-provider";
-import { setOrders } from "../store/slice/user/order-slice";
+import { setOrders, updateOrderStatus } from "../store/slice/user/order-slice";
 
 export function useCreateOrder() {
   return useMutation({
@@ -33,5 +33,20 @@ export function useGetOrders() {
         return res.data;
       }
     },
+  });
+}
+
+export function useRecheckOrderStatus() {
+  const dispatch = useAppDispatch();
+  return useMutation({
+    mutationFn: async (orderId: string) => {
+      const res = await paymentStatusRecheck(orderId);
+      if (res.success) {
+        if (res.data?.order) {
+          dispatch(updateOrderStatus({ orderId, status: res.data.order.status }));
+        }
+        return res.data;
+      }
+    }
   });
 }

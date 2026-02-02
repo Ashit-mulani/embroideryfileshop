@@ -20,6 +20,7 @@ import {
 import { serverFetch } from "@/lib/server-fetch";
 import { ProductDataRes } from "@/types/route-type";
 import { CreditCard, Home, ShieldCheck, ShoppingBag } from "lucide-react";
+import ReviewModel from "@/components/mod/shared/ReviewModel";
 
 const getProductData = cache(async (slug: string) => {
   return serverFetch(`/api/product/${slug}`, {

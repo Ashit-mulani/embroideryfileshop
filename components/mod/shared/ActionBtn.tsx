@@ -21,7 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Tooltip,
   TooltipContent,
@@ -60,6 +60,7 @@ export const AddtoWishList = ({
   const { items } = useAppSelector((state) => state?.wishList);
   const router = useRouter();
   const user = useUser();
+  const pathname = usePathname()
 
   const productId = product?._id;
   const alreadyInWishList = !!(
@@ -82,7 +83,7 @@ export const AddtoWishList = ({
           onClick={(e) => {
             e.preventDefault();
             if (!user) {
-              router.push("/auth");
+              router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
               return;
             }
             if (alreadyInWishList) return;
@@ -96,11 +97,10 @@ export const AddtoWishList = ({
           disabled={isPending}
         >
           <span
-            className={`smooth rounded-full p-1 transition-colors duration-150 ${
-              alreadyInWishList
-                ? "bg-[#ef4444] text-white"
-                : "hover:bg-[#ef4444] hover:text-white active:bg-[#ef4444] active:text-white"
-            }`}
+            className={`smooth rounded-full p-1 transition-colors duration-150 ${alreadyInWishList
+              ? "bg-[#ef4444] text-white"
+              : "hover:bg-[#ef4444] hover:text-white active:bg-[#ef4444] active:text-white"
+              }`}
           >
             {isPending ? (
               <Loader />
@@ -132,6 +132,7 @@ export const AddToCart = ({
   const { items } = useAppSelector((state) => state.cart);
   const router = useRouter();
   const user = useUser();
+  const pathname = usePathname()
 
   const productId = product?._id;
   const alreadyInCart = !!(
@@ -150,7 +151,7 @@ export const AddToCart = ({
             e.preventDefault();
             e.stopPropagation();
             if (!user) {
-              router.push("/auth");
+              router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
               return;
             }
             if (alreadyInCart) return;
@@ -190,6 +191,7 @@ export const AddtoCartTwo = ({
   const { items } = useAppSelector((state) => state.cart);
   const router = useRouter();
   const user = useUser();
+  const pathname = usePathname()
 
   const productId = product?._id;
   const alreadyInCart = !!(
@@ -204,7 +206,7 @@ export const AddtoCartTwo = ({
         e.preventDefault();
         e.stopPropagation();
         if (!user) {
-          router.push("/auth");
+          router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
           return;
         }
         if (alreadyInCart) return;
@@ -241,6 +243,7 @@ export const BuyNow = ({
 }) => {
   const router = useRouter();
   const user = useUser();
+  const pathname = usePathname()
 
   const [open, setOpen] = useState(false);
 
@@ -250,7 +253,7 @@ export const BuyNow = ({
     if (isPending) return;
     if (!user) {
       e.preventDefault();
-      router.push("/auth");
+      router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
       return;
     }
     if (product && product._id) {
@@ -296,11 +299,13 @@ export const RemoveFromCart = ({
   const router = useRouter();
   const user = useUser();
 
+  const pathname = usePathname()
+
   return (
     <Button
       onClick={() => {
         if (!user) {
-          router.push("/auth");
+          router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
           return;
         }
         if (product && product?._id) {
@@ -330,11 +335,13 @@ export const RemoveFromWishList = ({
   const router = useRouter();
   const user = useUser();
 
+  const pathname = usePathname()
+
   return (
     <Button
       onClick={() => {
         if (!user) {
-          router.push("/auth");
+          router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
           return;
         }
         if (product && product?._id) {
@@ -363,6 +370,8 @@ export const BuyNowTwo = ({
   const router = useRouter();
   const user = useUser();
 
+  const pathname = usePathname()
+
   const [open, setOpen] = useState(false);
 
   const { mutateAsync, isPending, isError, error, data } = useCreateOrder();
@@ -371,7 +380,7 @@ export const BuyNowTwo = ({
     if (isPending) return;
     if (!user) {
       e.preventDefault();
-      router.push("/auth");
+      router.push(`/auth?redirect=${encodeURIComponent(pathname)}`);
       return;
     }
     if (product && product._id) {

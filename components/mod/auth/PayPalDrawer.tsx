@@ -233,9 +233,10 @@ export default function PayPalDrawer({
     );
   }
 
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="drawer overflow-x-auto">
+      <DrawerContent className="drawer overflow-auto">
         <DrawerHeader>
           <DrawerTitle>Complete Payment</DrawerTitle>
         </DrawerHeader>
@@ -244,12 +245,9 @@ export default function PayPalDrawer({
           <div
             id="paypal-wrapper"
             ref={paypalWrapperRef}
-            className="transition-opacity duration-200 w-full max-w-100   "
+            className="relative w-full max-w-100"
           >
-            <div
-              id="paypal-button-container"
-              className="w-full"
-            />
+            <div id="paypal-button-container" className="w-full" />
           </div>
           <div
             ref={overlayRef}
@@ -270,7 +268,7 @@ export default function PayPalDrawer({
 
 export function PaymentLoader() {
   return (
-    <div className="flex flex-col items-center justify-center gap-3">
+    <div className="flex flex-col items-center justify-center gap-3 z-100">
       <div className="payment-spinner" />
       <p className="text-muted-foreground text-sm font-medium">
         Processing payment…
