@@ -1,10 +1,15 @@
+import { name } from "@/utils/const";
+
 export default function PrivacyPolicy() {
+
+    const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL
+
     return (
         <div className="flex flex-col gap-8 mx-auto items-start justify-center w-100 p-4">
             <div className="flex flex-col gap-4">
                 <h1 className="text-2xl font-semibold">Privacy Policy</h1>
                 <p>
-                    Welcome to <strong>[Your Website Name]</strong>. Your privacy is important to us.
+                    Welcome to <strong>{name}</strong>. Your privacy is important to us.
                     This Privacy Policy explains how we collect, use, and protect your information.
                 </p>
             </div>
@@ -76,7 +81,7 @@ export default function PrivacyPolicy() {
                 <p>
                     If you have any questions about this Privacy Policy, you can contact us at:
                     <br />
-                    <strong>Email:</strong> [Your Contact Email]
+                    <strong>Email:</strong> {SUPPORT_EMAIL}
                 </p>
             </div>
         </div>

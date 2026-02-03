@@ -5,10 +5,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { LayoutDataRes } from "@/types/route-type";
 import { SearchProductList } from "@/components/mod/shared/ProductList";
+import { name } from "@/utils/const";
 
 export const metadata: Metadata = {
-  title: "Home - Brand Name",
-  description: "Welcome to our ecommerce marketplace",
+  title: `${name}`,
+  description: "Browse and download premium digital designs for embroidery and printing. High-quality, machine-ready files for your next creative project. Instant access to the best patterns and logos.",
 };
 
 export default async function page() {

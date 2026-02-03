@@ -1,4 +1,5 @@
 import { put } from "@/lib/aws/put";
+import { del } from "@/lib/aws/del"
 import { db } from "@/lib/db/db";
 import { verifyAdmin } from "@/middleware/admin-auth";
 import Category from "@/models/category-model";
@@ -9,6 +10,7 @@ import { getIdFromRequest } from "@/utils/request";
 import { errorRes, successRes } from "@/utils/response";
 import { generateCategorySlug } from "@/utils/slug";
 import { validateFields } from "@/utils/validateFields";
+import { getS3KeyFromUrl } from "@/utils/getS3KeyFromUrl";
 
 export const PUT = funcHandler(async function (
   req: Request,
@@ -63,6 +65,12 @@ export const PUT = funcHandler(async function (
 
   // Image upload
   if (image) {
+    if (category.image) {
+      const oldKey = getS3KeyFromUrl(category.image)
+      if (oldKey) {
+        await del(oldKey)
+      }
+    }
     const imageUrl = await put({ file: image }, "categories");
     if (!imageUrl) {
       return errorRes("Failed to upload image", 500);
@@ -108,6 +116,13 @@ export const DELETE = funcHandler(async function (
 
   if (!category) {
     return errorRes("Category not found", 404);
+  }
+
+  if (category.image) {
+    const oldKey = getS3KeyFromUrl(category.image)
+    if (oldKey) {
+      await del(oldKey)
+    }
   }
 
   return successRes(null, "Category deleted successfully", 200);

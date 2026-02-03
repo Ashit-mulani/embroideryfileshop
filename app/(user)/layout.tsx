@@ -4,17 +4,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import Footer from "@/components/mod/user/footer";
+import { name } from "@/utils/const";
 
 export const metadata: Metadata = {
-  title: "Brand Name",
-  description: "Brand Name - Discover products, shop easily",
-  openGraph: {
-    title: "Brand Name",
-    description: "Brand Name - Discover products, shop easily",
-    type: "website",
-  },
+  title: `${name}`,
+  description: "Browse and download premium digital designs for embroidery and printing. High-quality, machine-ready files for your next creative project. Instant access to the best patterns and logos.",
 };
-
 export default function UserLayout({
   children,
 }: {

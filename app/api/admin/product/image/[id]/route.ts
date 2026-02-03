@@ -7,6 +7,8 @@ import { errorRes, successRes } from "@/utils/response";
 import { getStringArray, getFiles } from "@/types/form";
 import { parseFormBody } from "@/utils/body";
 import { getIdFromRequest } from "@/utils/request";
+import { getS3KeyFromUrl } from "@/utils/getS3KeyFromUrl";
+import { del } from "@/lib/aws/del";
 
 export const PATCH = funcHandler(async function (
   req: Request,
@@ -53,6 +55,13 @@ export const PATCH = funcHandler(async function (
         const parsedIndex = parseInt(indexes[i], 10);
         if (!Number.isNaN(parsedIndex) && parsedIndex >= 0) {
           index = parsedIndex;
+        }
+      }
+
+      if (typeof index === "number" && updatedImages[index]) {
+        const oldKey = getS3KeyFromUrl(updatedImages[index]);
+        if (oldKey) {
+          await del(oldKey);
         }
       }
 
@@ -115,6 +124,10 @@ export const PUT = funcHandler(async function (
     let removedAny = false;
     for (const index of uniqueSortedIndexes) {
       if (index >= 0 && index < updatedImages.length) {
+        const oldKey = getS3KeyFromUrl(updatedImages[index]);
+        if (oldKey) {
+          await del(oldKey);
+        }
         updatedImages.splice(index, 1);
         removedAny = true;
       }

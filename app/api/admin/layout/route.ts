@@ -8,6 +8,8 @@ import { errorRes, successRes } from "@/utils/response";
 import { parseFormBody } from "@/utils/body";
 import { getFile, getStringArray } from "@/types/form";
 import { put } from "@/lib/aws/put";
+import { del } from "@/lib/aws/del";
+import { getS3KeyFromUrl } from "@/utils/getS3KeyFromUrl";
 
 export const POST = funcHandler(async (req: Request): Promise<Response> => {
   const DEFAULT_SORT: Record<string, 1 | -1> = {
@@ -31,7 +33,17 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
 
   let url;
 
+  let layout = await Layout.findOne();
+
   if (banner) {
+    if (layout?.banner) {
+      const oldKey = getS3KeyFromUrl(layout.banner);
+      if (oldKey) {
+        await del(oldKey).catch(() =>
+          console.warn("Failed to delete old layout banner:", oldKey),
+        );
+      }
+    }
     url = await put({ file: banner }, "layout");
   }
 
@@ -40,14 +52,11 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
   if (categoriesIds) updateBody.categoriesIds = categoriesIds;
   if (productsIds) updateBody.productsIds = productsIds;
 
-  let layout = await Layout.findOne();
-
   if (!layout) {
     layout = new Layout(updateBody);
     await layout.save();
   } else {
     await Layout.updateOne({}, updateBody);
-
     layout = await Layout.findOne();
   }
 

@@ -6,7 +6,9 @@ import { verifyAccessToken } from "@/utils/token";
 import { getAccessToken } from "@/utils/cookies";
 import { parseFormBody } from "@/utils/body";
 import { put } from "@/lib/aws/put";
-import { getFile, getString } from "@/types/form";
+import { del } from "@/lib/aws/del";
+import { getString } from "@/types/form";
+import { getS3KeyFromUrl } from "@/utils/getS3KeyFromUrl";
 
 export const POST = funcHandler(async (req: Request): Promise<Response> => {
   const token = await getAccessToken();
@@ -56,6 +58,12 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
 
   await db();
 
+  const user = await User.findById(userId);
+
+  if (!user) {
+    return errorRes("User not found", 404);
+  }
+
   const updateFields: Record<string, any> = {};
 
   if (name) updateFields.name = name;
@@ -66,11 +74,16 @@ export const POST = funcHandler(async (req: Request): Promise<Response> => {
     updateFields.profilePhoto = profilePhotoUrl;
   }
 
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { $set: updateFields },
-    { new: true },
-  );
+  if ((profilePhoto || isRemoveProfilePhoto) && user.profilePhoto) {
+    const oldKey = getS3KeyFromUrl(user.profilePhoto);
+    if (oldKey) {
+      await del(oldKey).catch(() =>
+        console.warn("Failed to delete old profile photo:", oldKey),
+      );
+    }
+  }
+
+  await user.save()
 
   return successRes(user, "profile updated successfully", 200);
 });
