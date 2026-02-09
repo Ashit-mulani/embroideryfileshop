@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
@@ -51,7 +52,9 @@ export default function RootLayout({
         <ProgressProvider>
           <ReduxProvider>
             <QueryProvider>{children}</QueryProvider>
-            <AppRouterNProgress />
+            <Suspense fallback={null}>
+              <AppRouterNProgress />
+            </Suspense>
             <AdminBodyTheme />
           </ReduxProvider>
         </ProgressProvider>

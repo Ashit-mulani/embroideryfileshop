@@ -6,12 +6,13 @@ import { useForm } from "react-hook-form";
 import FormHeader from "@/components/other/FormHeader";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/lib/tanstack/admin-auth-tanstack";
+import { Suspense } from "react";
 
 type SignUpFormValues = {
   email: string;
 };
 
-const SignUp = () => {
+const SignUpContent = () => {
   const {
     register,
     handleSubmit,
@@ -64,6 +65,14 @@ const SignUp = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const SignUp = () => {
+  return (
+    <Suspense fallback={null}>
+      <SignUpContent />
+    </Suspense>
   );
 };
 

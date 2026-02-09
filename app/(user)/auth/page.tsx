@@ -5,16 +5,15 @@ import { Input } from "@/components/ui/input";
 import SendBtn from "@/components/other/SendBtn";
 import { useForm } from "react-hook-form";
 import FormHeader from "@/components/other/FormHeader";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { useEmailAuth } from "@/lib/tanstack/auth-tanstack";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 type SignUpFormValues = {
   email: string;
 };
 
-const SignUp = () => {
+const SignUpContent = () => {
   const {
     register,
     handleSubmit,
@@ -98,6 +97,14 @@ const SignUp = () => {
         </p>
       </div>
     </div>
+  );
+};
+
+const SignUp = () => {
+  return (
+    <Suspense fallback={null}>
+      <SignUpContent />
+    </Suspense>
   );
 };
 

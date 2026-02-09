@@ -233,7 +233,6 @@ export default function PayPalDrawer({
     );
   }
 
-
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="drawer overflow-auto">

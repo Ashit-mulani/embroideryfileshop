@@ -14,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAppSelector } from "@/lib/providers/redux-provider";
-import { Image, Trash, Trash2, UserRoundPen, X } from "lucide-react";
+import { Image, Trash2, UserRoundPen, X } from "lucide-react";
 import CInput from "@/components/ui/CInput";
 import { useUpdateProfile } from "@/lib/tanstack/user-profile-tanstack";
 import { Loader } from "@/components/other/Loader";

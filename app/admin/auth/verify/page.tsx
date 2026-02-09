@@ -1,5 +1,12 @@
-import Verify from "@/app/(user)/auth/verify/page";
+import Verify from "@/components/mod/auth/VerifyClient";
+import { Suspense } from "react";
 
-export default function AdminVerify() {
-  return <Verify forAdmin={true} />;
+export const dynamic = "force-dynamic";
+
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <Verify forAdmin={true} />
+    </Suspense>
+  );
 }

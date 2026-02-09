@@ -11,6 +11,8 @@ import { useGoogleAuth } from "@/lib/tanstack/auth-tanstack";
 import { SocialBtn } from "@/components/other/SocialBtn";
 import { useRouter, useSearchParams } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 const GoogleLoginBtn = () => {
   const { mutateAsync, isPending, isError, error } = useGoogleAuth();
 

@@ -133,8 +133,9 @@ class PayPalClient {
 export const payPal = new PayPalClient(
   process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
   process.env.PAYPAL_SECRET!,
-  "sandbox",
+  process.env.PAYPAL_ENV as ("sandbox" | "production" | undefined)
 );
+
 
 export function loadPayPalSDK(currency: string): Promise<void> {
   return new Promise((resolve, reject) => {

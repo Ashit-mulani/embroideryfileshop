@@ -18,11 +18,11 @@ const orderSlice = createSlice({
     },
     updateOrderStatus(
       state,
-      action: PayloadAction<{ orderId: string; status: "PENDING" | "SUCCESS" | "FAILED" | undefined }>
+      action: PayloadAction<{ orderId: string; status: "PENDING" | "SUCCESS" | "FAILED" | "CREATED" }>
     ) {
       const { orderId, status } = action.payload;
       const order = state.items.find((order) => order._id === orderId);
-      if (order && order.status) {
+      if (order) {
         order.status = status;
       }
     },

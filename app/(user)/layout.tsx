@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import Footer from "@/components/mod/user/footer";
 import { name } from "@/utils/const";
+import TawkTo from "@/components/other/TawkTo";
 
 export const metadata: Metadata = {
   title: `${name}`,
@@ -40,6 +41,7 @@ export default function UserLayout({
             </div>
           </main>
         </div>
+        <TawkTo />
         <Toaster position="top-center" />
       </TooltipProvider>
     </>

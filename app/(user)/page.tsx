@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { LayoutDataRes } from "@/types/route-type";
 import { SearchProductList } from "@/components/mod/shared/ProductList";
 import { name } from "@/utils/const";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: `${name}`,
@@ -30,15 +31,23 @@ export default async function page() {
   return (
     <main>
       {data?.layout?.banner && (
-        <section className="relative w-full">
-          <img
-            src={data?.layout?.banner}
-            alt={"name"}
-            className="w-full object-cover object-top"
-          />
-          <div className="from-background pointer-events-none absolute right-0 bottom-0 left-0 h-[40%] bg-gradient-to-t to-transparent" />
+        <section className="relative w-full h-auto min-h-[160px]">
+          {data.layout.banner && (
+            <Image
+              src={data.layout.banner}
+              alt={name}
+              width={1600}
+              height={400}
+              priority
+              className="object-cover w-full h-full min-h-[160px]"
+              style={{ minHeight: 160 }}
+              unoptimized={false}
+            />
+          )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-background to-transparent" />
         </section>
       )}
+
       {data?.categoryShowcase && (
         <section className="grid grid-cols-2 gap-4 p-2 sm:grid-cols-2 md:p-4 lg:grid-cols-3">
           {data.categoryShowcase?.map((showcase) => {
@@ -55,7 +64,9 @@ export default async function page() {
                     <Avatar className="size-5">
                       <AvatarImage src={showcase?.category?.image} />
                       <AvatarFallback>
-                        {showcase?.category?.name?.slice(0, 1).toUpperCase()}
+                        {showcase?.category?.name
+                          ?.slice(0, 1)
+                          .toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <h2 className="flex truncate text-sm font-semibold">
@@ -69,12 +80,19 @@ export default async function page() {
                         key={p?._id || p?.slug}
                         className="flex cursor-pointer flex-col gap-2 rounded-lg border border-neutral-500/0 p-2 hover:border-neutral-500/10 hover:shadow-xl"
                       >
-                        <div className="flex aspect-square flex-wrap overflow-hidden rounded-lg">
-                          <img
-                            className="h-full w-full object-cover"
-                            src={p?.images?.[0]}
-                            alt={p?.title}
-                          />
+                        <div className="flex aspect-square flex-wrap overflow-hidden rounded-lg relative">
+                          {p?.images?.[0] ? (
+                            <Image
+                              src={p.images[0]}
+                              alt={p?.title || "Product Image"}
+                              fill
+                              sizes="(max-width: 768px) 50vw, 22vw"
+                              className="h-full w-full object-cover"
+                              style={{ objectFit: "cover" }}
+                            />
+                          ) : (
+                            <div className="h-full w-full bg-gray-100" />
+                          )}
                         </div>
                         <p className="line-clamp-2 tracking-wide text-xs leading-3.5 font-medium">
                           {p?.title}

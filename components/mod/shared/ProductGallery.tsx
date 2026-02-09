@@ -8,8 +8,9 @@ import {
   CarouselNext,
 } from "@/components/ui/carousel";
 import { useClickOutside } from "@/hooks/use-clickoutside";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { BiX } from "react-icons/bi";
+import Image from "next/image";
 
 export default function ProductGallery({
   images,
@@ -50,16 +51,15 @@ export default function ProductGallery({
                   setActiveImage(img);
                 }
               }}
-              className={`bg-secondary relative h-12 w-12 cursor-pointer overflow-hidden rounded-md border sm:h-14 sm:w-14 md:h-16 md:w-16 ${
-                activeImage === img && !isLast ? "ring-primary ring-2" : ""
-              }`}
+              className={`bg-secondary relative h-12 w-12 cursor-pointer overflow-hidden rounded-md border sm:h-14 sm:w-14 md:h-16 md:w-16 ${activeImage === img && !isLast ? "ring-primary ring-2" : ""
+                }`}
               aria-label={
                 isLast
                   ? `Show ${remaining} more images`
                   : `Show image ${index + 1}`
               }
             >
-              <img
+              <Image
                 src={img}
                 alt={
                   isLast
@@ -67,6 +67,9 @@ export default function ProductGallery({
                     : `${title ? title : "Product"} thumbnail ${index + 1}`
                 }
                 className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 768px) 56px, (max-width: 1024px) 64px, 64px"
+                style={{ objectFit: "cover" }}
                 loading="lazy"
               />
               {isLast && (
@@ -88,10 +91,14 @@ export default function ProductGallery({
         tabIndex={0}
         role="button"
       >
-        <img
+        <Image
           src={activeImage}
-          alt={title}
+          alt={title ?? ""}
+          fill
+          sizes="(max-width: 768px) 100vw, 512px"
           className="h-full w-full object-cover transition group-hover:scale-102"
+          style={{ objectFit: "cover" }}
+          priority
         />
         <span className="absolute right-2 bottom-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">
           Click to enlarge
@@ -119,11 +126,13 @@ export default function ProductGallery({
                       key={img + idx}
                       className="flex items-center justify-center"
                     >
-                      <img
-                        src={img}
-                        alt={`${title ? title : "Product"} enlarged ${idx + 1}`}
-                        className="max-h-[80vh] w-auto rounded-md object-contain"
-                      />
+                      <div className="h-full max-h-[600px]">
+                        <img
+                          src={img}
+                          alt={`${title ? title : "Product"} enlarged ${idx + 1}`}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
                     </CarouselItem>
                   ))}
                 </CarouselContent>
