@@ -20,10 +20,6 @@ const cartSchema = new Schema(
   { timestamps: true },
 );
 
-if (models.Cart) {
-  deleteModel("Cart");
-}
-
 const Cart = models.Cart || model("Cart", cartSchema);
 
 export default Cart;

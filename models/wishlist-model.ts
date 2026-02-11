@@ -20,10 +20,6 @@ const wishListSchema = new Schema(
   { timestamps: true },
 );
 
-if (models.WishList) {
-  deleteModel("WishList");
-}
-
 const WishList = model("WishList", wishListSchema);
 
 export default WishList;
