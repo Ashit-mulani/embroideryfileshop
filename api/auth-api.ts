@@ -20,8 +20,6 @@ async function getDeviceInfoWithTimeout(
 }
 
 
-
-
 export const email = async (data: { email: string }): Promise<ResponseData> => {
   // const device = await getDeviceInfoWithTimeout();
   try {

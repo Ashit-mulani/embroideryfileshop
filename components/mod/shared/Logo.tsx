@@ -12,7 +12,7 @@ const Logo = ({ className }: { className?: string }) => {
         className,
       )}
     >
-      <img src="/logo.png" alt=" Embroidery File Shop Esp" className="size-12 shrink-0" />
+      <img src="/logo-bg.png" alt=" Embroidery File Shop Esp" className="size-12 shrink-0 " />
       {name}
     </div>
   );

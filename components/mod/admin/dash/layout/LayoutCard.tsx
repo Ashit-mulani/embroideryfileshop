@@ -136,7 +136,7 @@ const LayoutCard = ({
           if (data.success) {
             dispatch(setAdminCategories(data.data));
           }
-        } catch (e) {}
+        } catch (e) { }
       })();
     }
   }, [dispatch, categories]);
@@ -259,7 +259,7 @@ const LayoutCard = ({
                     </FieldDescription>
                   </Field>
                   <div className="flex items-center gap-2">
-                    {(previewUrl || layout?.layout.banner) && (
+                    {(previewUrl || layout?.layout?.banner) && (
                       <img
                         className="group smooth flex h-28 w-28 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-zinc-500/20 object-cover shadow-xs hover:border-blue-500/20 hover:bg-blue-500/10"
                         src={previewUrl || layout?.layout?.banner}
@@ -441,14 +441,14 @@ const LayoutCard = ({
                                 ) : (
                                   <div className="bg-background flex w-full flex-col gap-3 overflow-auto">
                                     {searchedProducts &&
-                                    searchedProducts.length > 0 ? (
+                                      searchedProducts.length > 0 ? (
                                       searchedProducts.map((product) => {
                                         const isAdded = Array.isArray(
                                           productsIds,
                                         )
                                           ? productsIds.some(
-                                              (p) => p?._id === product?._id,
-                                            )
+                                            (p) => p?._id === product?._id,
+                                          )
                                           : false;
                                         return (
                                           <div
