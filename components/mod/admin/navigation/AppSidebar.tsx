@@ -3,7 +3,6 @@
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -15,10 +14,13 @@ import Logo from "@/components/mod/shared/Logo";
 import Link from "next/link";
 import { BiSolidCategory } from "react-icons/bi";
 import { usePathname } from "next/navigation";
-import { GalleryVerticalEnd, Package, SquareChartGantt, UsersRound } from "lucide-react";
+import {
+  GalleryVerticalEnd,
+  Package,
+  SquareChartGantt,
+  UsersRound,
+} from "lucide-react";
 import { MdSpaceDashboard } from "react-icons/md";
-import { MdFeedback } from "react-icons/md";
-
 
 const overview = [
   {

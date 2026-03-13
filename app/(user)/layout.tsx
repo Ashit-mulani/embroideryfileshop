@@ -9,7 +9,8 @@ import TawkTo from "@/components/other/TawkTo";
 
 export const metadata: Metadata = {
   title: `${name}`,
-  description: "Browse and download premium digital designs for embroidery and printing. High-quality, machine-ready files for your next creative project. Instant access to the best patterns and logos.",
+  description:
+    "Browse and download premium digital designs for embroidery and printing. High-quality, machine-ready files for your next creative project. Instant access to the best patterns and logos.",
 };
 export default function UserLayout({
   children,
@@ -31,12 +32,14 @@ export default function UserLayout({
                 <Infobar />
               </div>
             </nav>
-            <div className="flex w-full justify-center">
-              <div className="w-full max-w-[1400px] px-2 md:px-3">
-                {children}
-                <div className="m-10">
-                  <Footer />
+            <div className="flex min-h-screen w-full flex-col justify-center">
+              <div className="flex w-full flex-1 justify-center">
+                <div className="w-full max-w-[1400px] px-2 md:px-3">
+                  {children}
                 </div>
+              </div>
+              <div className="mx-auto w-full max-w-[1400px] p-4">
+                <Footer />
               </div>
             </div>
           </main>

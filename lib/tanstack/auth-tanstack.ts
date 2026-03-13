@@ -110,5 +110,6 @@ export const useGetMeSafe = () => {
       }
     },
     retry: false,
+    refetchOnWindowFocus: false,
   });
 };

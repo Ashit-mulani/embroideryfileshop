@@ -52,9 +52,9 @@ export const useGetAdmin = () => {
         return res.success;
       }
     },
+    refetchOnWindowFocus: false,
   });
 };
-
 
 export const useAdminSendOtpForEmailChaneg = () => {
   return useMutation({
